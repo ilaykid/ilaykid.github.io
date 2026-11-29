@@ -10,7 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
   <link rel="stylesheet" href="./assets/app.css" />
 </head>
 <body>
@@ -18,7 +17,7 @@
     <div class="header-inner">
       <div class="brand-group">
         <h1 class="brand-title">כשרות ישראל</h1>
-        <span class="brand-meta">7,451 בתי אוכל · 6,224 על המפה</span>
+        <span class="brand-meta">7,451 בתי אוכל · 5,893 על המפה</span>
       </div>
       <nav class="nav-bar" aria-label="ניווט ראשי">
         <button type="button" class="nav-btn active" data-view="workspace" onclick="switchView('workspace')">מפה וחיפוש</button>
@@ -33,504 +32,526 @@
     <!-- View 1: Live Map + Directory Split Workspace -->
     <section id="view-workspace" class="view-panel active">
       <div class="workspace-shell">
-        <div class="filter-strip">
-          <input id="qInput" class="field-input" type="text" placeholder="חיפוש לפי שם עסק, רחוב, עיר או גוף כשרות..." />
-          <select id="citySelect" class="field-select" aria-label="סינון לפי יישוב">
-            <option value="">כל היישובים</option>
-            
-            <option value="ירושלים">ירושלים</option>
-            
-            <option value="תל אביב-יפו">תל אביב-יפו</option>
-            
-            <option value="נתניה">נתניה</option>
-            
-            <option value="ראשון לציון">ראשון לציון</option>
-            
-            <option value="רמת גן">רמת גן</option>
-            
-            <option value="פתח תקווה">פתח תקווה</option>
-            
-            <option value="חיפה">חיפה</option>
-            
-            <option value="אשדוד">אשדוד</option>
-            
-            <option value="רחובות">רחובות</option>
-            
-            <option value="חדרה">חדרה</option>
-            
-            <option value="בת ים">בת ים</option>
-            
-            <option value="אור יהודה">אור יהודה</option>
-            
-            <option value="קריית גת">קריית גת</option>
-            
-            <option value="טבריה">טבריה</option>
-            
-            <option value="נהריה">נהריה</option>
-            
-            <option value="בית שמש">בית שמש</option>
-            
-            <option value="כפר סבא">כפר סבא</option>
-            
-            <option value="אילת">אילת</option>
-            
-            <option value="הרצליה">הרצליה</option>
-            
-            <option value="רמלה">רמלה</option>
-            
-            <option value="לוד">לוד</option>
-            
-            <option value="קרית שמונה">קרית שמונה</option>
-            
-            <option value="תל אביב - יפו">תל אביב - יפו</option>
-            
-            <option value="פרדס חנה-כרכור">פרדס חנה-כרכור</option>
-            
-            <option value="ראש העין">ראש העין</option>
-            
-            <option value="חולון">חולון</option>
-            
-            <option value="גדרה">גדרה</option>
-            
-            <option value="מודיעין-מכבים-רעות">מודיעין-מכבים-רעות</option>
-            
-            <option value="פתח תקוה">פתח תקוה</option>
-            
-            <option value="דימונה">דימונה</option>
-            
-            <option value="נתיבות">נתיבות</option>
-            
-            <option value="אשקלון">אשקלון</option>
-            
-            <option value="מעלה אדומים">מעלה אדומים</option>
-            
-            <option value="קרית אתא">קרית אתא</option>
-            
-            <option value="גבעתיים">גבעתיים</option>
-            
-            <option value="קרית ביאליק">קרית ביאליק</option>
-            
-            <option value="מבשרת ציון">מבשרת ציון</option>
-            
-            <option value="גבעת שמואל">גבעת שמואל</option>
-            
-            <option value="אריאל">אריאל</option>
-            
-            <option value="קרית אונו">קרית אונו</option>
-            
-            <option value="כרמיאל">כרמיאל</option>
-            
-            <option value="בני ברק">בני ברק</option>
-            
-            <option value="בית שאן">בית שאן</option>
-            
-            <option value="יקנעם עילית">יקנעם עילית</option>
-            
-            <option value="חריש">חריש</option>
-            
-            <option value="קצרין">קצרין</option>
-            
-            <option value="אפרת">אפרת</option>
-            
-            <option value="מגדל העמק">מגדל העמק</option>
-            
-            <option value="טירת כרמל">טירת כרמל</option>
-            
-            <option value="באר שבע">באר שבע</option>
-            
-            <option value="רעננה">רעננה</option>
-            
-            <option value="רמת השרון">רמת השרון</option>
-            
-            <option value="שדרות">שדרות</option>
-            
-            <option value="מודיעין מכבים רעות">מודיעין מכבים רעות</option>
-            
-            <option value="כפר יונה">כפר יונה</option>
-            
-            <option value="אופקים">אופקים</option>
-            
-            <option value="יבנה">יבנה</option>
-            
-            <option value="הוד השרון">הוד השרון</option>
-            
-            <option value="ביתר עילית">ביתר עילית</option>
-            
-            <option value="ערד">ערד</option>
-            
-            <option value="ראש פינה">ראש פינה</option>
-            
-            <option value="עכו">עכו</option>
-            
-            <option value="קרית מוצקין">קרית מוצקין</option>
-            
-            <option value="גן יבנה">גן יבנה</option>
-            
-            <option value="קרית מלאכי">קרית מלאכי</option>
-            
-            <option value="נוף הגליל">נוף הגליל</option>
-            
-            <option value="חצור הגלילית">חצור הגלילית</option>
-            
-            <option value="נשר">נשר</option>
-            
-            <option value="ירוחם">ירוחם</option>
-            
-            <option value="באר יעקב">באר יעקב</option>
-            
-            <option value="תל מונד">תל מונד</option>
-            
-            <option value="ראשל&#34;צ">ראשל&#34;צ</option>
-            
-            <option value="עפולה">עפולה</option>
-            
-            <option value="שלומי">שלומי</option>
-            
-            <option value="גבעת זאב">גבעת זאב</option>
-            
-            <option value="רמת ישי">רמת ישי</option>
-            
-            <option value="נס ציונה">נס ציונה</option>
-            
-            <option value="באר טוביה">באר טוביה</option>
-            
-            <option value="קריית אונו">קריית אונו</option>
-            
-            <option value="גני תקווה">גני תקווה</option>
-            
-            <option value="קרית עקרון">קרית עקרון</option>
-            
-            <option value="מזכרת בתיה">מזכרת בתיה</option>
-            
-            <option value="יהוד">יהוד</option>
-            
-            <option value="אור עקיבא">אור עקיבא</option>
-            
-            <option value="אזור">אזור</option>
-            
-            <option value="קרני שומרון">קרני שומרון</option>
-            
-            <option value="קרית טבעון">קרית טבעון</option>
-            
-            <option value="כוכב יאיר">כוכב יאיר</option>
-            
-            <option value="מצפה רמון">מצפה רמון</option>
-            
-            <option value="קריית ביאליק">קריית ביאליק</option>
-            
-            <option value="קרית ארבע">קרית ארבע</option>
-            
-            <option value="כפר תבור">כפר תבור</option>
-            
-            <option value="אורנית">אורנית</option>
-            
-            <option value="כפר תפוח">כפר תפוח</option>
-            
-            <option value="קריית מלאכי">קריית מלאכי</option>
-            
-            <option value="קריית אתא">קריית אתא</option>
-            
-            <option value="כפר עציון">כפר עציון</option>
-            
-            <option value="תל אביב">תל אביב</option>
-            
-            <option value="בית דגן">בית דגן</option>
-            
-            <option value="קרית יערים">קרית יערים</option>
-            
-            <option value="מודיעין">מודיעין</option>
-            
-            <option value="צפת">צפת</option>
-            
-            <option value="אלפי מנשה">אלפי מנשה</option>
-            
-            <option value="בני עי&#34;ש">בני עי&#34;ש</option>
-            
-            <option value="בית אל">בית אל</option>
-            
-            <option value="כפר אדומים">כפר אדומים</option>
-            
-            <option value="גבעת אבני">גבעת אבני</option>
-            
-            <option value="אלמוג">אלמוג</option>
-            
-            <option value="קריית מוצקין">קריית מוצקין</option>
-            
-            <option value="קריית שמונה">קריית שמונה</option>
-            
-            <option value="עין שמר">עין שמר</option>
-            
-            <option value="עמנואל">עמנואל</option>
-            
-            <option value="שילה">שילה</option>
-            
-            <option value="פדואל">פדואל</option>
-            
-            <option value="רבבה">רבבה</option>
-            
-            <option value="שקד">שקד</option>
-            
-            <option value="כפר חב&#34;ד">כפר חב&#34;ד</option>
-            
-            <option value="בני יהודה">בני יהודה</option>
-            
-            <option value="טירת הכרמל">טירת הכרמל</option>
-            
-            <option value="שוהם">שוהם</option>
-            
-            <option value="גבע בנימין">גבע בנימין</option>
-            
-            <option value="חברון">חברון</option>
-            
-            <option value="אליכין">אליכין</option>
-            
-            <option value="מגדל">מגדל</option>
-            
-            <option value="עופרה">עופרה</option>
-            
-            <option value="בת חפר">בת חפר</option>
-            
-            <option value="כפר החורש">כפר החורש</option>
-            
-            <option value="כפר ברוך">כפר ברוך</option>
-            
-            <option value="אלונים">אלונים</option>
-            
-            <option value="איתמר">איתמר</option>
-            
-            <option value="ברוכין">ברוכין</option>
-            
-            <option value="לשם">לשם</option>
-            
-            <option value="עלי זהב">עלי זהב</option>
-            
-            <option value="זיתן">זיתן</option>
-            
-            <option value="גבעת יואב">גבעת יואב</option>
-            
-            <option value="חספין">חספין</option>
-            
-            <option value="מרום גולן">מרום גולן</option>
-            
-            <option value="נטור">נטור</option>
-            
-            <option value="גוש עציון">גוש עציון</option>
-            
-            <option value="קריית ים">קריית ים</option>
-            
-            <option value="פרדס חנה כרכור">פרדס חנה כרכור</option>
-            
-            <option value="קדימה">קדימה</option>
-            
-            <option value="בנימינה">בנימינה</option>
-            
-            <option value="קריית עקרון">קריית עקרון</option>
-            
-            <option value="כפר פינס">כפר פינס</option>
-            
-            <option value="פרדסיה">פרדסיה</option>
-            
-            <option value="אלקנה">אלקנה</option>
-            
-            <option value="מטולה">מטולה</option>
-            
-            <option value="מיתר">מיתר</option>
-            
-            <option value="עלי">עלי</option>
-            
-          </select>
-          <select id="bodySelect" class="field-select" aria-label="סינון לפי גוף כשרות">
-            <option value="">כל גופי הכשרות</option>
-            
-            <option value="בד&#34;ץ בית יוסף">בד&#34;ץ בית יוסף</option>
-            
-            <option value="רבנות תל אביב-יפו">רבנות תל אביב-יפו</option>
-            
-            <option value="הרבנות והמועצה הדתית ירושלים">הרבנות והמועצה הדתית ירושלים</option>
-            
-            <option value="מועצה דתית ראשון לציון">מועצה דתית ראשון לציון</option>
-            
-            <option value="רבנות ירושלים">רבנות ירושלים</option>
-            
-            <option value="מועצה דתית פתח תקווה">מועצה דתית פתח תקווה</option>
-            
-            <option value="מועצה דתית נתניה">מועצה דתית נתניה</option>
-            
-            <option value="הרבנות והמועצה הדתית חיפה">הרבנות והמועצה הדתית חיפה</option>
-            
-            <option value="רבנות רחובות">רבנות רחובות</option>
-            
-            <option value="הרבנות והמועצה הדתית נתניה">הרבנות והמועצה הדתית נתניה</option>
-            
-            <option value="הרבנות והמועצה הדתית נהריה">הרבנות והמועצה הדתית נהריה</option>
-            
-            <option value="רבנות בת ים">רבנות בת ים</option>
-            
-            <option value="הרבנות והמועצה הדתית אשדוד">הרבנות והמועצה הדתית אשדוד</option>
-            
-            <option value="הרבנות והמועצה הדתית כפר סבא">הרבנות והמועצה הדתית כפר סבא</option>
-            
-            <option value="הרבנות והמועצה הדתית רמת גן">הרבנות והמועצה הדתית רמת גן</option>
-            
-            <option value="מועצה דתית חדרה">מועצה דתית חדרה</option>
-            
-            <option value="הרבנות והמועצה הדתית טבריה">הרבנות והמועצה הדתית טבריה</option>
-            
-            <option value="רבנות קריית גת">רבנות קריית גת</option>
-            
-            <option value="מועצה דתית הרצליה">מועצה דתית הרצליה</option>
-            
-            <option value="מועצה דתית רמת גן">מועצה דתית רמת גן</option>
-            
-            <option value="רבנות אילת">רבנות אילת</option>
-            
-            <option value="הרבנות והמועצה הדתית קריית שמונה">הרבנות והמועצה הדתית קריית שמונה</option>
-            
-            <option value="רבנות בית שמש">רבנות בית שמש</option>
-            
-            <option value="בד&#34;ץ חוג חתם סופר פתח תקווה">בד&#34;ץ חוג חתם סופר פתח תקווה</option>
-            
-            <option value="רבנות אור יהודה">רבנות אור יהודה</option>
-            
-            <option value="הרבנות והמועצה הדתית פרדס חנה-כרכור">הרבנות והמועצה הדתית פרדס חנה-כרכור</option>
-            
-            <option value="הרבנות והמועצה הדתית רמלה">הרבנות והמועצה הדתית רמלה</option>
-            
-            <option value="רבנות מקומית מודיעין-מכבים-רעות">רבנות מקומית מודיעין-מכבים-רעות</option>
-            
-            <option value="מועצה דתית אור יהודה">מועצה דתית אור יהודה</option>
-            
-            <option value="הרבנות והמועצה הדתית שומרון">הרבנות והמועצה הדתית שומרון</option>
-            
-            <option value="הרבנות והמועצה הדתית ראש העין">הרבנות והמועצה הדתית ראש העין</option>
-            
-            <option value="הרבנות והמועצה הדתית גדרה">הרבנות והמועצה הדתית גדרה</option>
-            
-            <option value="צהר פיקוח מזון">צהר פיקוח מזון</option>
-            
-            <option value="מועצה דתית קריית ביאליק">מועצה דתית קריית ביאליק</option>
-            
-            <option value="הרבנות והמועצה הדתית קריית אתא">הרבנות והמועצה הדתית קריית אתא</option>
-            
-            <option value="הרבנות והמועצה הדתית קריית אונו">הרבנות והמועצה הדתית קריית אונו</option>
-            
-            <option value="הרבנות והמועצה הדתית גבעתיים">הרבנות והמועצה הדתית גבעתיים</option>
-            
-            <option value="הרבנות והמועצה הדתית מבשרת ציון">הרבנות והמועצה הדתית מבשרת ציון</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית מטה בנימין">הרבנות והמועצה הדתית אזורית מטה בנימין</option>
-            
-            <option value="הרבנות והמועצה הדתית לוד">הרבנות והמועצה הדתית לוד</option>
-            
-            <option value="מועצה דתית מעלה אדומים">מועצה דתית מעלה אדומים</option>
-            
-            <option value="הרבנות והמועצה הדתית יקנעם עילית">הרבנות והמועצה הדתית יקנעם עילית</option>
-            
-            <option value="הרבנות והמועצה הדתית גבעת שמואל">הרבנות והמועצה הדתית גבעת שמואל</option>
-            
-            <option value="הרבנות והמועצה הדתית חדרה">הרבנות והמועצה הדתית חדרה</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית רמת הגולן">הרבנות והמועצה הדתית אזורית רמת הגולן</option>
-            
-            <option value="רבנות מקומית חריש">רבנות מקומית חריש</option>
-            
-            <option value="רבנות כרמיאל">רבנות כרמיאל</option>
-            
-            <option value="הרבנות והמועצה הדתית אריאל">הרבנות והמועצה הדתית אריאל</option>
-            
-            <option value="רבנות דימונה">רבנות דימונה</option>
-            
-            <option value="הרבנות והמועצה הדתית דימונה">הרבנות והמועצה הדתית דימונה</option>
-            
-            <option value="הרבנות והמועצה הדתית בית שאן">הרבנות והמועצה הדתית בית שאן</option>
-            
-            <option value="בד&#34;ץ יורה דעה (הרב מחפוד)">בד&#34;ץ יורה דעה (הרב מחפוד)</option>
-            
-            <option value="הרבנות והמועצה הדתית קריית מלאכי">הרבנות והמועצה הדתית קריית מלאכי</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית עמק יזרעאל">הרבנות והמועצה הדתית אזורית עמק יזרעאל</option>
-            
-            <option value="בד&#34;ץ העדה החרדית ירושלים">בד&#34;ץ העדה החרדית ירושלים</option>
-            
-            <option value="הרבנות והמועצה הדתית טירת כרמל">הרבנות והמועצה הדתית טירת כרמל</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית עמק חפר">הרבנות והמועצה הדתית אזורית עמק חפר</option>
-            
-            <option value="בד&#34;ץ הרב לנדא">בד&#34;ץ הרב לנדא</option>
-            
-            <option value="הרבנות והמועצה הדתית קצרין">הרבנות והמועצה הדתית קצרין</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית בקעת הירדן">הרבנות והמועצה הדתית אזורית בקעת הירדן</option>
-            
-            <option value="בד&#34;ץ מהדרין הרב רובין">בד&#34;ץ מהדרין הרב רובין</option>
-            
-            <option value="מועצה דתית לוד">מועצה דתית לוד</option>
-            
-            <option value="הרבנות והמועצה הדתית מגדל העמק">הרבנות והמועצה הדתית מגדל העמק</option>
-            
-            <option value="בד&#34;ץ חוג חתם סופר בני ברק">בד&#34;ץ חוג חתם סופר בני ברק</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית גוש עציון">הרבנות והמועצה הדתית אזורית גוש עציון</option>
-            
-            <option value="הרבנות והמועצה הדתית רמת השרון">הרבנות והמועצה הדתית רמת השרון</option>
-            
-            <option value="הרבנות והמועצה הדתית נתיבות">הרבנות והמועצה הדתית נתיבות</option>
-            
-            <option value="הרבנות והמועצה הדתית כפר יונה">הרבנות והמועצה הדתית כפר יונה</option>
-            
-            <option value="רבנות אזורית מטה אשר">רבנות אזורית מטה אשר</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית עמק הירדן">הרבנות והמועצה הדתית אזורית עמק הירדן</option>
-            
-            <option value="הרבנות והמועצה הדתית ערד">הרבנות והמועצה הדתית ערד</option>
-            
-            <option value="הרבנות והמועצה הדתית ביתר עילית">הרבנות והמועצה הדתית ביתר עילית</option>
-            
-            <option value="רבנות אפרת">רבנות אפרת</option>
-            
-            <option value="מועצה דתית קריית מוצקין">מועצה דתית קריית מוצקין</option>
-            
-            <option value="הרבנות והמועצה הדתית ראש פינה">הרבנות והמועצה הדתית ראש פינה</option>
-            
-            <option value="הרבנות והמועצה הדתית חצור הגלילית">הרבנות והמועצה הדתית חצור הגלילית</option>
-            
-            <option value="מועצה דתית נתיבות">מועצה דתית נתיבות</option>
-            
-            <option value="הרבנות והמועצה הדתית אזורית כפר פינס - מנשה">הרבנות והמועצה הדתית אזורית כפר פינס - מנשה</option>
-            
-            <option value="הרבנות והמועצה הדתית נוף הגליל">הרבנות והמועצה הדתית נוף הגליל</option>
-            
-            <option value="הרבנות והמועצה הדתית נשר">הרבנות והמועצה הדתית נשר</option>
-            
-          </select>
-          <select id="tagSelect" class="field-select" aria-label="סינון לפי רמה וסוג">
-            <option value="">כל הרמות והסוגים</option>
-            <option value="מהדרין">מהדרין</option>
-            <option value="בד&quot;ץ">בד"ץ</option>
-            <option value="חלבי">חלבי</option>
-            <option value="בשרי">בשרי</option>
-            <option value="פרווה">פרווה</option>
-          </select>
-          <select id="certKindSelect" class="field-select" aria-label="סינון לפי סוג תעודה">
-            <option value="">כל סוגי התעודות</option>
-            <option value="physical_photo">צילום תעודה פיזית בלבד</option>
-            <option value="physical_or_pdf">צילום פיזי או PDF רשמי</option>
-            <option value="digital_cert">תעודה דיגיטלית רשמית</option>
-          </select>
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <input id="qInput" class="field-input" type="text" placeholder="חיפוש לפי שם עסק, רחוב, עיר או גוף כשרות..." />
+            <button type="button" id="clearQBtn" class="clear-input-btn" aria-label="נקה חיפוש" hidden>&times;</button>
+          </div>
+          <button type="button" id="toggleFiltersBtn" class="btn-subtle toggle-filters-btn" aria-expanded="false" aria-controls="advancedFilters">
+            סינון מתקדם
+            <span id="activeFilterCount" class="filter-badge" hidden>0</span>
+          </button>
+          <button type="button" id="clearFiltersBtn" class="btn-subtle" hidden>איפוס סינון</button>
         </div>
 
-        <div class="filter-controls-row">
-          <div class="toggles-group">
-            <label class="switch-label">
-              <input id="photoOnly" type="checkbox" />
-              צילום תעודה פיזית בלבד (86)
-            </label>
-            <label class="switch-label">
-              <input id="exactOnly" type="checkbox" />
-              מספר בית או GPS רשמי בלבד
-            </label>
+        <div class="quick-chips-row" role="group" aria-label="סינון מהיר">
+          <button type="button" class="quick-chip active" data-quick="all">הכול</button>
+          <button type="button" class="quick-chip" data-quick="מהדרין">מהדרין</button>
+          <button type="button" class="quick-chip" data-quick="חלבי">חלבי</button>
+          <button type="button" class="quick-chip" data-quick="בשרי">בשרי</button>
+          <button type="button" class="quick-chip" data-quick="פרווה">פרווה</button>
+          <button type="button" class="quick-chip" data-quick="photo">צילום תעודה (86)</button>
+        </div>
+
+        <div id="advancedFilters" class="advanced-filters">
+          <div class="filter-strip">
+            <select id="citySelect" class="field-select" aria-label="סינון לפי יישוב">
+              <option value="">כל היישובים</option>
+              
+              <option value="ירושלים">ירושלים</option>
+              
+              <option value="תל אביב-יפו">תל אביב-יפו</option>
+              
+              <option value="נתניה">נתניה</option>
+              
+              <option value="ראשון לציון">ראשון לציון</option>
+              
+              <option value="רמת גן">רמת גן</option>
+              
+              <option value="פתח תקווה">פתח תקווה</option>
+              
+              <option value="חיפה">חיפה</option>
+              
+              <option value="אשדוד">אשדוד</option>
+              
+              <option value="רחובות">רחובות</option>
+              
+              <option value="חדרה">חדרה</option>
+              
+              <option value="בת ים">בת ים</option>
+              
+              <option value="אור יהודה">אור יהודה</option>
+              
+              <option value="קריית גת">קריית גת</option>
+              
+              <option value="טבריה">טבריה</option>
+              
+              <option value="נהריה">נהריה</option>
+              
+              <option value="בית שמש">בית שמש</option>
+              
+              <option value="כפר סבא">כפר סבא</option>
+              
+              <option value="אילת">אילת</option>
+              
+              <option value="הרצליה">הרצליה</option>
+              
+              <option value="רמלה">רמלה</option>
+              
+              <option value="לוד">לוד</option>
+              
+              <option value="קרית שמונה">קרית שמונה</option>
+              
+              <option value="תל אביב - יפו">תל אביב - יפו</option>
+              
+              <option value="פרדס חנה-כרכור">פרדס חנה-כרכור</option>
+              
+              <option value="ראש העין">ראש העין</option>
+              
+              <option value="חולון">חולון</option>
+              
+              <option value="גדרה">גדרה</option>
+              
+              <option value="מודיעין-מכבים-רעות">מודיעין-מכבים-רעות</option>
+              
+              <option value="פתח תקוה">פתח תקוה</option>
+              
+              <option value="דימונה">דימונה</option>
+              
+              <option value="נתיבות">נתיבות</option>
+              
+              <option value="אשקלון">אשקלון</option>
+              
+              <option value="מעלה אדומים">מעלה אדומים</option>
+              
+              <option value="קרית אתא">קרית אתא</option>
+              
+              <option value="גבעתיים">גבעתיים</option>
+              
+              <option value="קרית ביאליק">קרית ביאליק</option>
+              
+              <option value="מבשרת ציון">מבשרת ציון</option>
+              
+              <option value="גבעת שמואל">גבעת שמואל</option>
+              
+              <option value="אריאל">אריאל</option>
+              
+              <option value="קרית אונו">קרית אונו</option>
+              
+              <option value="כרמיאל">כרמיאל</option>
+              
+              <option value="בני ברק">בני ברק</option>
+              
+              <option value="בית שאן">בית שאן</option>
+              
+              <option value="יקנעם עילית">יקנעם עילית</option>
+              
+              <option value="חריש">חריש</option>
+              
+              <option value="קצרין">קצרין</option>
+              
+              <option value="אפרת">אפרת</option>
+              
+              <option value="מגדל העמק">מגדל העמק</option>
+              
+              <option value="טירת כרמל">טירת כרמל</option>
+              
+              <option value="באר שבע">באר שבע</option>
+              
+              <option value="רעננה">רעננה</option>
+              
+              <option value="רמת השרון">רמת השרון</option>
+              
+              <option value="שדרות">שדרות</option>
+              
+              <option value="מודיעין מכבים רעות">מודיעין מכבים רעות</option>
+              
+              <option value="כפר יונה">כפר יונה</option>
+              
+              <option value="אופקים">אופקים</option>
+              
+              <option value="יבנה">יבנה</option>
+              
+              <option value="הוד השרון">הוד השרון</option>
+              
+              <option value="ביתר עילית">ביתר עילית</option>
+              
+              <option value="ערד">ערד</option>
+              
+              <option value="ראש פינה">ראש פינה</option>
+              
+              <option value="עכו">עכו</option>
+              
+              <option value="קרית מוצקין">קרית מוצקין</option>
+              
+              <option value="גן יבנה">גן יבנה</option>
+              
+              <option value="קרית מלאכי">קרית מלאכי</option>
+              
+              <option value="נוף הגליל">נוף הגליל</option>
+              
+              <option value="חצור הגלילית">חצור הגלילית</option>
+              
+              <option value="נשר">נשר</option>
+              
+              <option value="ירוחם">ירוחם</option>
+              
+              <option value="באר יעקב">באר יעקב</option>
+              
+              <option value="תל מונד">תל מונד</option>
+              
+              <option value="ראשל&#34;צ">ראשל&#34;צ</option>
+              
+              <option value="עפולה">עפולה</option>
+              
+              <option value="שלומי">שלומי</option>
+              
+              <option value="גבעת זאב">גבעת זאב</option>
+              
+              <option value="רמת ישי">רמת ישי</option>
+              
+              <option value="נס ציונה">נס ציונה</option>
+              
+              <option value="באר טוביה">באר טוביה</option>
+              
+              <option value="קריית אונו">קריית אונו</option>
+              
+              <option value="גני תקווה">גני תקווה</option>
+              
+              <option value="קרית עקרון">קרית עקרון</option>
+              
+              <option value="מזכרת בתיה">מזכרת בתיה</option>
+              
+              <option value="יהוד">יהוד</option>
+              
+              <option value="אור עקיבא">אור עקיבא</option>
+              
+              <option value="אזור">אזור</option>
+              
+              <option value="קרני שומרון">קרני שומרון</option>
+              
+              <option value="קרית טבעון">קרית טבעון</option>
+              
+              <option value="כוכב יאיר">כוכב יאיר</option>
+              
+              <option value="מצפה רמון">מצפה רמון</option>
+              
+              <option value="קריית ביאליק">קריית ביאליק</option>
+              
+              <option value="קרית ארבע">קרית ארבע</option>
+              
+              <option value="כפר תבור">כפר תבור</option>
+              
+              <option value="אורנית">אורנית</option>
+              
+              <option value="כפר תפוח">כפר תפוח</option>
+              
+              <option value="קריית מלאכי">קריית מלאכי</option>
+              
+              <option value="קריית אתא">קריית אתא</option>
+              
+              <option value="כפר עציון">כפר עציון</option>
+              
+              <option value="תל אביב">תל אביב</option>
+              
+              <option value="בית דגן">בית דגן</option>
+              
+              <option value="קרית יערים">קרית יערים</option>
+              
+              <option value="מודיעין">מודיעין</option>
+              
+              <option value="צפת">צפת</option>
+              
+              <option value="אלפי מנשה">אלפי מנשה</option>
+              
+              <option value="בני עי&#34;ש">בני עי&#34;ש</option>
+              
+              <option value="בית אל">בית אל</option>
+              
+              <option value="כפר אדומים">כפר אדומים</option>
+              
+              <option value="גבעת אבני">גבעת אבני</option>
+              
+              <option value="אלמוג">אלמוג</option>
+              
+              <option value="קריית מוצקין">קריית מוצקין</option>
+              
+              <option value="קריית שמונה">קריית שמונה</option>
+              
+              <option value="עין שמר">עין שמר</option>
+              
+              <option value="עמנואל">עמנואל</option>
+              
+              <option value="שילה">שילה</option>
+              
+              <option value="פדואל">פדואל</option>
+              
+              <option value="רבבה">רבבה</option>
+              
+              <option value="שקד">שקד</option>
+              
+              <option value="כפר חב&#34;ד">כפר חב&#34;ד</option>
+              
+              <option value="בני יהודה">בני יהודה</option>
+              
+              <option value="טירת הכרמל">טירת הכרמל</option>
+              
+              <option value="שוהם">שוהם</option>
+              
+              <option value="גבע בנימין">גבע בנימין</option>
+              
+              <option value="חברון">חברון</option>
+              
+              <option value="אליכין">אליכין</option>
+              
+              <option value="מגדל">מגדל</option>
+              
+              <option value="עופרה">עופרה</option>
+              
+              <option value="בת חפר">בת חפר</option>
+              
+              <option value="כפר החורש">כפר החורש</option>
+              
+              <option value="כפר ברוך">כפר ברוך</option>
+              
+              <option value="אלונים">אלונים</option>
+              
+              <option value="איתמר">איתמר</option>
+              
+              <option value="ברוכין">ברוכין</option>
+              
+              <option value="לשם">לשם</option>
+              
+              <option value="עלי זהב">עלי זהב</option>
+              
+              <option value="זיתן">זיתן</option>
+              
+              <option value="גבעת יואב">גבעת יואב</option>
+              
+              <option value="חספין">חספין</option>
+              
+              <option value="מרום גולן">מרום גולן</option>
+              
+              <option value="נטור">נטור</option>
+              
+              <option value="גוש עציון">גוש עציון</option>
+              
+              <option value="קריית ים">קריית ים</option>
+              
+              <option value="פרדס חנה כרכור">פרדס חנה כרכור</option>
+              
+              <option value="קדימה">קדימה</option>
+              
+              <option value="בנימינה">בנימינה</option>
+              
+              <option value="קריית עקרון">קריית עקרון</option>
+              
+              <option value="כפר פינס">כפר פינס</option>
+              
+              <option value="פרדסיה">פרדסיה</option>
+              
+              <option value="אלקנה">אלקנה</option>
+              
+              <option value="מטולה">מטולה</option>
+              
+              <option value="מיתר">מיתר</option>
+              
+              <option value="עלי">עלי</option>
+              
+            </select>
+            <select id="bodySelect" class="field-select" aria-label="סינון לפי גוף כשרות">
+              <option value="">כל גופי הכשרות</option>
+              
+              <option value="בד&#34;ץ בית יוסף">בד&#34;ץ בית יוסף</option>
+              
+              <option value="רבנות תל אביב-יפו">רבנות תל אביב-יפו</option>
+              
+              <option value="הרבנות והמועצה הדתית ירושלים">הרבנות והמועצה הדתית ירושלים</option>
+              
+              <option value="מועצה דתית ראשון לציון">מועצה דתית ראשון לציון</option>
+              
+              <option value="רבנות ירושלים">רבנות ירושלים</option>
+              
+              <option value="מועצה דתית פתח תקווה">מועצה דתית פתח תקווה</option>
+              
+              <option value="מועצה דתית נתניה">מועצה דתית נתניה</option>
+              
+              <option value="הרבנות והמועצה הדתית חיפה">הרבנות והמועצה הדתית חיפה</option>
+              
+              <option value="רבנות רחובות">רבנות רחובות</option>
+              
+              <option value="הרבנות והמועצה הדתית נתניה">הרבנות והמועצה הדתית נתניה</option>
+              
+              <option value="הרבנות והמועצה הדתית נהריה">הרבנות והמועצה הדתית נהריה</option>
+              
+              <option value="רבנות בת ים">רבנות בת ים</option>
+              
+              <option value="הרבנות והמועצה הדתית אשדוד">הרבנות והמועצה הדתית אשדוד</option>
+              
+              <option value="הרבנות והמועצה הדתית כפר סבא">הרבנות והמועצה הדתית כפר סבא</option>
+              
+              <option value="הרבנות והמועצה הדתית רמת גן">הרבנות והמועצה הדתית רמת גן</option>
+              
+              <option value="מועצה דתית חדרה">מועצה דתית חדרה</option>
+              
+              <option value="הרבנות והמועצה הדתית טבריה">הרבנות והמועצה הדתית טבריה</option>
+              
+              <option value="רבנות קריית גת">רבנות קריית גת</option>
+              
+              <option value="מועצה דתית הרצליה">מועצה דתית הרצליה</option>
+              
+              <option value="מועצה דתית רמת גן">מועצה דתית רמת גן</option>
+              
+              <option value="רבנות אילת">רבנות אילת</option>
+              
+              <option value="הרבנות והמועצה הדתית קריית שמונה">הרבנות והמועצה הדתית קריית שמונה</option>
+              
+              <option value="רבנות בית שמש">רבנות בית שמש</option>
+              
+              <option value="בד&#34;ץ חוג חתם סופר פתח תקווה">בד&#34;ץ חוג חתם סופר פתח תקווה</option>
+              
+              <option value="רבנות אור יהודה">רבנות אור יהודה</option>
+              
+              <option value="הרבנות והמועצה הדתית פרדס חנה-כרכור">הרבנות והמועצה הדתית פרדס חנה-כרכור</option>
+              
+              <option value="הרבנות והמועצה הדתית רמלה">הרבנות והמועצה הדתית רמלה</option>
+              
+              <option value="רבנות מקומית מודיעין-מכבים-רעות">רבנות מקומית מודיעין-מכבים-רעות</option>
+              
+              <option value="מועצה דתית אור יהודה">מועצה דתית אור יהודה</option>
+              
+              <option value="הרבנות והמועצה הדתית שומרון">הרבנות והמועצה הדתית שומרון</option>
+              
+              <option value="הרבנות והמועצה הדתית ראש העין">הרבנות והמועצה הדתית ראש העין</option>
+              
+              <option value="הרבנות והמועצה הדתית גדרה">הרבנות והמועצה הדתית גדרה</option>
+              
+              <option value="צהר פיקוח מזון">צהר פיקוח מזון</option>
+              
+              <option value="מועצה דתית קריית ביאליק">מועצה דתית קריית ביאליק</option>
+              
+              <option value="הרבנות והמועצה הדתית קריית אתא">הרבנות והמועצה הדתית קריית אתא</option>
+              
+              <option value="הרבנות והמועצה הדתית קריית אונו">הרבנות והמועצה הדתית קריית אונו</option>
+              
+              <option value="הרבנות והמועצה הדתית גבעתיים">הרבנות והמועצה הדתית גבעתיים</option>
+              
+              <option value="הרבנות והמועצה הדתית מבשרת ציון">הרבנות והמועצה הדתית מבשרת ציון</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית מטה בנימין">הרבנות והמועצה הדתית אזורית מטה בנימין</option>
+              
+              <option value="הרבנות והמועצה הדתית לוד">הרבנות והמועצה הדתית לוד</option>
+              
+              <option value="מועצה דתית מעלה אדומים">מועצה דתית מעלה אדומים</option>
+              
+              <option value="הרבנות והמועצה הדתית יקנעם עילית">הרבנות והמועצה הדתית יקנעם עילית</option>
+              
+              <option value="הרבנות והמועצה הדתית גבעת שמואל">הרבנות והמועצה הדתית גבעת שמואל</option>
+              
+              <option value="הרבנות והמועצה הדתית חדרה">הרבנות והמועצה הדתית חדרה</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית רמת הגולן">הרבנות והמועצה הדתית אזורית רמת הגולן</option>
+              
+              <option value="רבנות מקומית חריש">רבנות מקומית חריש</option>
+              
+              <option value="רבנות כרמיאל">רבנות כרמיאל</option>
+              
+              <option value="הרבנות והמועצה הדתית אריאל">הרבנות והמועצה הדתית אריאל</option>
+              
+              <option value="רבנות דימונה">רבנות דימונה</option>
+              
+              <option value="הרבנות והמועצה הדתית דימונה">הרבנות והמועצה הדתית דימונה</option>
+              
+              <option value="הרבנות והמועצה הדתית בית שאן">הרבנות והמועצה הדתית בית שאן</option>
+              
+              <option value="בד&#34;ץ יורה דעה (הרב מחפוד)">בד&#34;ץ יורה דעה (הרב מחפוד)</option>
+              
+              <option value="הרבנות והמועצה הדתית קריית מלאכי">הרבנות והמועצה הדתית קריית מלאכי</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית עמק יזרעאל">הרבנות והמועצה הדתית אזורית עמק יזרעאל</option>
+              
+              <option value="בד&#34;ץ העדה החרדית ירושלים">בד&#34;ץ העדה החרדית ירושלים</option>
+              
+              <option value="הרבנות והמועצה הדתית טירת כרמל">הרבנות והמועצה הדתית טירת כרמל</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית עמק חפר">הרבנות והמועצה הדתית אזורית עמק חפר</option>
+              
+              <option value="בד&#34;ץ הרב לנדא">בד&#34;ץ הרב לנדא</option>
+              
+              <option value="הרבנות והמועצה הדתית קצרין">הרבנות והמועצה הדתית קצרין</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית בקעת הירדן">הרבנות והמועצה הדתית אזורית בקעת הירדן</option>
+              
+              <option value="בד&#34;ץ מהדרין הרב רובין">בד&#34;ץ מהדרין הרב רובין</option>
+              
+              <option value="מועצה דתית לוד">מועצה דתית לוד</option>
+              
+              <option value="הרבנות והמועצה הדתית מגדל העמק">הרבנות והמועצה הדתית מגדל העמק</option>
+              
+              <option value="בד&#34;ץ חוג חתם סופר בני ברק">בד&#34;ץ חוג חתם סופר בני ברק</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית גוש עציון">הרבנות והמועצה הדתית אזורית גוש עציון</option>
+              
+              <option value="הרבנות והמועצה הדתית רמת השרון">הרבנות והמועצה הדתית רמת השרון</option>
+              
+              <option value="הרבנות והמועצה הדתית נתיבות">הרבנות והמועצה הדתית נתיבות</option>
+              
+              <option value="הרבנות והמועצה הדתית כפר יונה">הרבנות והמועצה הדתית כפר יונה</option>
+              
+              <option value="רבנות אזורית מטה אשר">רבנות אזורית מטה אשר</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית עמק הירדן">הרבנות והמועצה הדתית אזורית עמק הירדן</option>
+              
+              <option value="הרבנות והמועצה הדתית ערד">הרבנות והמועצה הדתית ערד</option>
+              
+              <option value="הרבנות והמועצה הדתית ביתר עילית">הרבנות והמועצה הדתית ביתר עילית</option>
+              
+              <option value="רבנות אפרת">רבנות אפרת</option>
+              
+              <option value="מועצה דתית קריית מוצקין">מועצה דתית קריית מוצקין</option>
+              
+              <option value="הרבנות והמועצה הדתית ראש פינה">הרבנות והמועצה הדתית ראש פינה</option>
+              
+              <option value="הרבנות והמועצה הדתית חצור הגלילית">הרבנות והמועצה הדתית חצור הגלילית</option>
+              
+              <option value="מועצה דתית נתיבות">מועצה דתית נתיבות</option>
+              
+              <option value="הרבנות והמועצה הדתית אזורית כפר פינס - מנשה">הרבנות והמועצה הדתית אזורית כפר פינס - מנשה</option>
+              
+              <option value="הרבנות והמועצה הדתית נוף הגליל">הרבנות והמועצה הדתית נוף הגליל</option>
+              
+              <option value="הרבנות והמועצה הדתית נשר">הרבנות והמועצה הדתית נשר</option>
+              
+            </select>
+            <select id="tagSelect" class="field-select" aria-label="סינון לפי רמה וסוג">
+              <option value="">כל הרמות והסוגים</option>
+              <option value="מהדרין">מהדרין</option>
+              <option value="בד&quot;ץ">בד"ץ</option>
+              <option value="חלבי">חלבי</option>
+              <option value="בשרי">בשרי</option>
+              <option value="פרווה">פרווה</option>
+            </select>
+            <select id="certKindSelect" class="field-select" aria-label="סינון לפי סוג תעודה">
+              <option value="">כל סוגי התעודות</option>
+              <option value="physical_photo">צילום תעודה פיזית בלבד</option>
+              <option value="physical_or_pdf">צילום פיזי או PDF רשמי</option>
+              <option value="digital_cert">תעודה דיגיטלית רשמית</option>
+            </select>
           </div>
-          <div id="liveSummary" class="live-summary"></div>
+
+          <div class="filter-controls-row">
+            <div class="toggles-group">
+              <label class="switch-label">
+                <input id="photoOnly" type="checkbox" />
+                צילום תעודה פיזית בלבד (86)
+              </label>
+              <label class="switch-label">
+                <input id="exactOnly" type="checkbox" />
+                מספר בית או GPS רשמי בלבד
+              </label>
+            </div>
+            <div id="liveSummary" class="live-summary"></div>
+          </div>
         </div>
 
         <div class="mobile-view-switch">
@@ -541,8 +562,51 @@
         <div id="splitWorkspace" class="split-workspace" data-mobile-view="map">
           <div class="map-pane">
             <div id="mapContainer"></div>
+            <div class="map-floating-controls">
+              <button type="button" id="locateMeBtn" class="map-chip-btn" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="7"></circle>
+                  <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+                  <line x1="12" y1="2" x2="12" y2="5"></line>
+                  <line x1="12" y1="19" x2="12" y2="22"></line>
+                  <line x1="2" y1="12" x2="5" y2="12"></line>
+                  <line x1="19" y1="12" x2="22" y2="12"></line>
+                </svg>
+                <span>קרוב אליי</span>
+              </button>
+              <button type="button" id="mapBoundsBtn" class="map-chip-btn" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 9V5a1 1 0 0 1 1-1h4"></path>
+                  <path d="M15 4h4a1 1 0 0 1 1 1v4"></path>
+                  <path d="M20 15v4a1 1 0 0 1-1 1h-4"></path>
+                  <path d="M9 20H5a1 1 0 0 1-1-1v-4"></path>
+                </svg>
+                <span>חפש באזור המפה</span>
+              </button>
+            </div>
+            <div class="map-style-switcher" role="group" aria-label="סגנון מפה">
+              <button type="button" class="map-style-btn active" data-basemap="clean">נקייה</button>
+              <button type="button" class="map-style-btn" data-basemap="light">בהירה</button>
+              <button type="button" class="map-style-btn" data-basemap="osm">צבעונית</button>
+              <button type="button" class="map-style-btn" data-basemap="satellite">לוויין</button>
+            </div>
+            <div class="map-legend" aria-label="מקרא סמני מפה">
+              <span><i class="legend-dot" style="background:#0F766E;"></i>בתוקף</span>
+              <span><i class="legend-dot" style="background:#5B21B6;"></i>צילום תעודה</span>
+              <span><i class="legend-dot" style="background:#B45309;"></i>פג תוקף</span>
+              <span><i class="legend-dot" style="background:#475569;"></i>לא צוין</span>
+            </div>
           </div>
           <div class="list-pane">
+            <div class="list-toolbar">
+              <span id="listCountLabel" class="list-count-label">טוען נתונים...</span>
+              <select id="sortSelect" class="field-select sort-select" aria-label="מיון תוצאות">
+                <option value="default">מיון ברירת מחדל</option>
+                <option value="distance">קרוב אליי</option>
+                <option value="photo_first">צילום תעודה פיזית תחילה</option>
+                <option value="name_asc">לפי שם (א-ב)</option>
+              </select>
+            </div>
             <div id="resultsList" class="list-scroll"></div>
             <div class="list-pagination">
               <button type="button" class="btn-subtle" id="prevPageBtn" onclick="changePage(-1)">הקודם</button>
@@ -715,10 +779,15 @@
   </footer>
 
   <dialog id="detailModal">
-    <h3 id="modalTitle" class="sub-heading"></h3>
-    <div id="modalBody" class="biz-sub" style="font-size: 0.9375rem; color: var(--ink);"></div>
-    <div style="margin-top: 16px;">
-      <button type="button" class="btn-primary" onclick="document.getElementById('detailModal').close()">סגירה</button>
+    <div class="modal-header">
+      <h3 id="modalTitle" class="sub-heading"></h3>
+      <button type="button" class="modal-close-btn" aria-label="סגירת חלון" onclick="closeDetailModal()">&times;</button>
+    </div>
+    <div id="modalBody" class="biz-sub modal-body"></div>
+    <div class="modal-actions">
+      <button type="button" id="copyLinkBtn" class="btn-subtle">העתק קישור לעסק</button>
+      <a id="reportErrorLink" class="btn-subtle" href="mailto:ilaykid@gmail.com">דווח על טעות</a>
+      <button type="button" class="btn-primary" onclick="closeDetailModal()">סגירה</button>
     </div>
   </dialog>
 
