@@ -545,7 +545,6 @@ function updateFilterUiState(f) {
   if (f.city) activeCount += 1;
   if (f.body) activeCount += 1;
   if (f.tag) activeCount += 1;
-  if (f.cuisine) activeCount += 1;
   if (f.cert_kind) activeCount += 1;
   if (f.photo_only === '1') activeCount += 1;
   if (f.exact_only === '1') activeCount += 1;
@@ -559,21 +558,12 @@ function updateFilterUiState(f) {
 
   document.getElementById('clearQBtn').hidden = !f.q;
   document.getElementById('clearFiltersBtn').hidden =
-    !f.q && activeCount === 0 && !filterByMapBounds;
+    !f.q && !f.cuisine && activeCount === 0 && !filterByMapBounds;
 
   document.querySelectorAll('.quick-chip').forEach((chip) => {
     const type = chip.dataset.quickType;
     const val = chip.dataset.quickVal || '';
-    let isActive = false;
-    if (type === 'all') {
-      isActive = !f.tag && !f.cuisine && f.photo_only !== '1';
-    } else if (type === 'photo') {
-      isActive = f.photo_only === '1';
-    } else if (type === 'cuisine') {
-      isActive = f.cuisine === val;
-    } else if (type === 'tag') {
-      isActive = f.tag === val;
-    }
+    const isActive = type === 'all' ? !f.cuisine : f.cuisine === val;
     chip.classList.toggle('active', isActive);
   });
 }
@@ -1457,20 +1447,12 @@ document.addEventListener('DOMContentLoaded', () => {
     chip.addEventListener('click', () => {
       const type = chip.dataset.quickType;
       const val = chip.dataset.quickVal || '';
-      const tagEl = document.getElementById('tagSelect');
       const cuisineEl = document.getElementById('cuisineSelect');
-      const photoEl = document.getElementById('photoOnly');
 
       if (type === 'all') {
-        tagEl.value = '';
         cuisineEl.value = '';
-        photoEl.checked = false;
-      } else if (type === 'photo') {
-        photoEl.checked = !photoEl.checked;
       } else if (type === 'cuisine') {
         cuisineEl.value = cuisineEl.value === val ? '' : val;
-      } else if (type === 'tag') {
-        tagEl.value = tagEl.value === val ? '' : val;
       }
       refreshWorkspace(1);
     });

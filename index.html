@@ -92,7 +92,7 @@
     <!-- View 1: Full-Bleed Map + Directory Split Workspace -->
     <section id="view-workspace" class="view-panel active">
       <div class="category-ribbon-bar">
-        <div class="quick-chips-row" role="group" aria-label="סינון מהיר לפי סגנון וכשרות">
+        <div class="quick-chips-row" role="group" aria-label="סינון מהיר לפי סגנון אוכל">
           <button type="button" class="quick-chip active" data-quick-type="all" data-quick-val="">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -101,22 +101,6 @@
               <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
             </svg>
             <span>הכול</span>
-          </button>
-
-          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="מהדרין">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3Z"></path>
-              <path d="M9.5 12.2l1.8 1.8 3.6-3.8"></path>
-            </svg>
-            <span>מהדרין</span>
-          </button>
-
-          <button type="button" class="quick-chip quick-chip-photo" data-quick-type="photo" data-quick-val="1" title="צילום תעודה פיזית (86)">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"></path>
-              <circle cx="12" cy="13.5" r="3.2"></circle>
-            </svg>
-            <span>מצולמת</span>
           </button>
 
           <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="פיצה ואיטלקי">
@@ -137,6 +121,14 @@
             <span>בורגר</span>
           </button>
 
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="שווארמה ופלאפל">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v18"></path>
+              <path d="M8 7h8l-1.2 10H9.2L8 7Z"></path>
+            </svg>
+            <span>שווארמה</span>
+          </button>
+
           <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="חומוס">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 12h16a8 8 0 0 1-16 0Z"></path>
@@ -146,14 +138,6 @@
             <span>חומוס</span>
           </button>
 
-          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="שווארמה ופלאפל">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v18"></path>
-              <path d="M8 7h8l-1.2 10H9.2L8 7Z"></path>
-            </svg>
-            <span>שווארמה</span>
-          </button>
-
           <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="סושי ואסייתי">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <ellipse cx="12" cy="10" rx="7" ry="4"></ellipse>
@@ -161,6 +145,14 @@
               <circle cx="12" cy="10" r="1.5"></circle>
             </svg>
             <span>סושי</span>
+          </button>
+
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="כריכים ושניצל">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11c0-3 3.5-5 8-5s8 2 8 5H4Z"></path>
+              <path d="M4 15h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path>
+            </svg>
+            <span>כריכים</span>
           </button>
 
           <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="בית קפה">
@@ -188,28 +180,12 @@
             <span>גלידה</span>
           </button>
 
-          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="חלבי">
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="דגים">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8 6h8l2 4v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-9l2-4Z"></path>
-              <path d="M9 3h6v3H9z"></path>
-              <path d="M9.5 14h5"></path>
+              <path d="M4 12s3.5-5 9-5c3.5 0 6 2 7.5 5-1.5 3-4 5-7.5 5-5.5 0-9-5-9-5Z"></path>
+              <circle cx="15" cy="11" r="1"></circle>
             </svg>
-            <span>חלבי</span>
-          </button>
-
-          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="בשרי">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3c2.5 3 5 5.6 5 9a5 5 0 1 1-10 0c0-2 .9-3.9 2.3-5.4.2 1.7 1.3 2.7 2.4 2.7C11.4 7.3 11.4 5 12 3Z"></path>
-            </svg>
-            <span>בשרי</span>
-          </button>
-
-          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="פרווה">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 19C6 11 12 5 20 5c0 8-6 14-14 14Z"></path>
-              <path d="M6 19c3-4 7-7 11-9"></path>
-            </svg>
-            <span>פרווה</span>
+            <span>דגים</span>
           </button>
         </div>
       </div>
@@ -692,41 +668,11 @@
               </select>
             </div>
             <div class="filter-field">
-              <label class="filter-field-label" for="tagSelect">רמה וכשרות</label>
-              <select id="tagSelect" class="field-select" aria-label="סינון לפי רמה וסוג">
+              <label class="filter-field-label" for="tagSelect">רמת כשרות</label>
+              <select id="tagSelect" class="field-select" aria-label="סינון לפי רמת כשרות">
                 <option value="">כל הרמות</option>
                 <option value="מהדרין">מהדרין</option>
                 <option value="בד&quot;ץ">בד"ץ</option>
-                <option value="חלבי">חלבי</option>
-                <option value="בשרי">בשרי</option>
-                <option value="פרווה">פרווה</option>
-              </select>
-            </div>
-            <div class="filter-field">
-              <label class="filter-field-label" for="cuisineSelect">סגנון אוכל</label>
-              <select id="cuisineSelect" class="field-select" aria-label="סינון לפי סגנון אוכל">
-                <option value="">כל הסגנונות</option>
-                
-                <option value="מאפייה וקונדיטוריה">מאפייה וקונדיטוריה</option>
-                
-                <option value="פיצה ואיטלקי">פיצה ואיטלקי</option>
-                
-                <option value="בית קפה">בית קפה</option>
-                
-                <option value="שווארמה ופלאפל">שווארמה ופלאפל</option>
-                
-                <option value="המבורגר ובשרים">המבורגר ובשרים</option>
-                
-                <option value="כריכים ושניצל">כריכים ושניצל</option>
-                
-                <option value="גלידרייה וקינוחים">גלידרייה וקינוחים</option>
-                
-                <option value="חומוס">חומוס</option>
-                
-                <option value="סושי ואסייתי">סושי ואסייתי</option>
-                
-                <option value="דגים">דגים</option>
-                
               </select>
             </div>
             <div class="filter-field">
@@ -739,6 +685,30 @@
               </select>
             </div>
           </div>
+          <select id="cuisineSelect" hidden aria-hidden="true">
+            <option value="">כל הסגנונות</option>
+            
+            <option value="מאפייה וקונדיטוריה">מאפייה וקונדיטוריה</option>
+            
+            <option value="פיצה ואיטלקי">פיצה ואיטלקי</option>
+            
+            <option value="בית קפה">בית קפה</option>
+            
+            <option value="שווארמה ופלאפל">שווארמה ופלאפל</option>
+            
+            <option value="המבורגר ובשרים">המבורגר ובשרים</option>
+            
+            <option value="כריכים ושניצל">כריכים ושניצל</option>
+            
+            <option value="גלידרייה וקינוחים">גלידרייה וקינוחים</option>
+            
+            <option value="חומוס">חומוס</option>
+            
+            <option value="סושי ואסייתי">סושי ואסייתי</option>
+            
+            <option value="דגים">דגים</option>
+            
+          </select>
 
           <div class="filter-controls-row">
             <div class="toggles-group">
