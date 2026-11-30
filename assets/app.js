@@ -123,6 +123,18 @@ function formatDistance(km) {
   return `${km.toFixed(1)} ק"מ`;
 }
 
+function googleMapsBusinessUrl(item) {
+  const name = String(item.name || '').replace(/\s*[–—-]\s*/g, ' ').trim();
+  const address = String(item.address || '').trim();
+  const city = String(item.city || '').trim();
+  const parts = [];
+  if (name) parts.push(name);
+  if (address && !name.includes(address)) parts.push(address);
+  if (city && !parts.join(' ').includes(city)) parts.push(city);
+  const query = parts.join(' ').trim() || (item.lat != null && item.lon != null ? `${item.lat},${item.lon}` : '');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
 function getPinIcon(item, isSelected = false) {
   let color = '#475569';
   if (item.has_physical_photo) color = '#5B21B6';
@@ -530,7 +542,7 @@ function renderMapMarkers(mapData) {
       ? `<a href="${esc(item.certificate_url)}" target="_blank" rel="noopener">פתיחת תעודה רשמית</a>`
       : '';
     const wazeLink = `https://waze.com/ul?ll=${item.lat},${item.lon}&navigate=yes`;
-    const gmapsLink = `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lon}`;
+    const gmapsLink = googleMapsBusinessUrl(item);
     const distLine = userLocation
       ? ` · <strong>${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, item.lat, item.lon)))}</strong>`
       : '';
@@ -547,7 +559,7 @@ function renderMapMarkers(mapData) {
           <button type="button" class="text-link-action" onclick="openDetail('${esc(item.master_id)}')">פרטים ותעודה</button>
           ${certLink}
           <a href="${wazeLink}" target="_blank" rel="noopener">Waze</a>
-          <a href="${gmapsLink}" target="_blank" rel="noopener">Google Maps</a>
+          <a href="${esc(gmapsLink)}" target="_blank" rel="noopener">כרטיס ב-Google Maps</a>
         </div>
       </div>
     `);
@@ -736,9 +748,15 @@ async function openDetail(masterId, focusOnMap = false) {
     })
     .join('');
 
-  const mapLinks = r.lat != null && r.lon != null
-    ? `<div class="popup-links"><a href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a><a href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}" target="_blank" rel="noopener">Google Maps</a><a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=18/${r.lat}/${r.lon}" target="_blank" rel="noopener">OpenStreetMap</a></div>`
-    : '';
+  const gmapsBizUrl = googleMapsBusinessUrl(r);
+  const linkItems = [
+    `<a href="${esc(gmapsBizUrl)}" target="_blank" rel="noopener">כרטיס ותמונות ב-Google Maps</a>`,
+  ];
+  if (r.lat != null && r.lon != null) {
+    linkItems.unshift(`<a href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a>`);
+    linkItems.push(`<a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=18/${r.lat}/${r.lon}" target="_blank" rel="noopener">OpenStreetMap</a>`);
+  }
+  const mapLinks = `<div class="popup-links">${linkItems.join('')}</div>`;
 
   document.getElementById('modalBody').innerHTML = `
     ${revHtml}
