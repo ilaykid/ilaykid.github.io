@@ -1,6 +1,7 @@
 /* Kosher-IL Dual-Mode Frontend Controller (Flask live API + GitHub Pages static bundle) */
 
 const IS_STATIC = Boolean(window.KOSHER_STATIC_MODE);
+const KOSHER_API_BASE = String(window.KOSHER_API_BASE || '').replace(/\/+$/, '');
 let currentPage = 1;
 let totalPages = 1;
 let filterTimer = null;
@@ -14,6 +15,9 @@ let markerById = new Map();
 let pinIconCache = new Map();
 let staticCache = null;
 let revocationsCache = null;
+let communityOverlays = null;
+let compressedPhotoData = { base64: '', mime: '' };
+let activeModalRestaurant = null;
 let selectedMasterId = null;
 let userLocation = null;
 let userLocMarker = null;
@@ -132,7 +136,8 @@ function googleMapsBusinessUrl(item) {
   if (address && !name.includes(address)) parts.push(address);
   if (city && !parts.join(' ').includes(city)) parts.push(city);
   const query = parts.join(' ').trim() || (item.lat != null && item.lon != null ? `${item.lat},${item.lon}` : '');
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  const base = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  return item.google_place_id ? `${base}&query_place_id=${encodeURIComponent(item.google_place_id)}` : base;
 }
 
 function getPinIcon(item, isSelected = false) {
@@ -221,7 +226,56 @@ async function ensureStaticData() {
   });
   staticCache = { rests, byId, revs, councils };
   revocationsCache = revs;
+  await applyCommunityOverlaysToStatic(staticCache);
   return staticCache;
+}
+
+async function fetchApprovedCommunityOverlays() {
+  if (communityOverlays !== null) return communityOverlays;
+  if (!KOSHER_API_BASE) {
+    communityOverlays = new Map();
+    return communityOverlays;
+  }
+  try {
+    const res = await fetch(`${KOSHER_API_BASE}/api/community/approved`);
+    if (!res.ok) {
+      communityOverlays = new Map();
+      return communityOverlays;
+    }
+    const data = await res.json();
+    const map = new Map();
+    (data.items || []).forEach((item) => {
+      if (!item || !item.master_id) return;
+      const existing = map.get(item.master_id) || {};
+      map.set(item.master_id, {
+        photo_url: item.photo_url || existing.photo_url || '',
+        valid_until: item.valid_until || existing.valid_until || '',
+        opening_hours: item.opening_hours || existing.opening_hours || '',
+        phone: item.phone || existing.phone || '',
+      });
+    });
+    communityOverlays = map;
+  } catch {
+    communityOverlays = new Map();
+  }
+  return communityOverlays;
+}
+
+async function applyCommunityOverlaysToStatic(cacheObj) {
+  const overlays = await fetchApprovedCommunityOverlays();
+  if (!overlays.size) return;
+  overlays.forEach((ov, mid) => {
+    const rec = cacheObj.byId.get(mid);
+    if (!rec) return;
+    if (ov.photo_url) {
+      rec.physical_certificate_url = ov.photo_url;
+      rec.has_physical_photo = true;
+      if (!rec.certificate_url) rec.certificate_url = ov.photo_url;
+    }
+    if (ov.valid_until && !rec.certificate_valid_until) rec.certificate_valid_until = ov.valid_until;
+    if (ov.opening_hours) rec.opening_hours = ov.opening_hours;
+    if (ov.phone && !rec.phone) rec.phone = ov.phone;
+  });
 }
 
 async function ensureRevocationsList() {
@@ -758,16 +812,50 @@ async function openDetail(masterId, focusOnMap = false) {
   }
   const mapLinks = `<div class="popup-links">${linkItems.join('')}</div>`;
 
+  if (r.opening_hours) {
+    // keep owner-provided hours
+  } else if (!IS_STATIC) {
+    const overlays = await fetchApprovedCommunityOverlays();
+    const ov = overlays.get(masterId);
+    if (ov) {
+      if (ov.photo_url && !r.physical_certificate_url) {
+        r.physical_certificate_url = ov.photo_url;
+        r.has_physical_photo = true;
+      }
+      if (ov.opening_hours) r.opening_hours = ov.opening_hours;
+      if (ov.valid_until && !r.certificate_valid_until) r.certificate_valid_until = ov.valid_until;
+      if (ov.phone && !r.phone) r.phone = ov.phone;
+    }
+  }
+  activeModalRestaurant = r;
+
   document.getElementById('modalBody').innerHTML = `
     ${revHtml}
     <p><strong class="${st.cls}">${st.label}</strong> · ${geoLabel(r.geo_precision)}${distTxt}</p>
     <p>${esc(r.city)}${r.address ? ' · ' + esc(r.address) : ''}${phoneHtml}</p>
     ${(r.cuisines || []).length ? `<p>סגנון אוכל: <strong>${esc(r.cuisines.join(' · '))}</strong></p>` : ''}
+    ${r.opening_hours ? `<p>שעות פתיחה (עדכון קהילה): <strong>${esc(r.opening_hours)}</strong></p>` : ''}
     ${r.certificate_valid_until ? `<p>תוקף תעודה: <strong>${esc(r.certificate_valid_until)}</strong></p>` : ''}
     ${mapLinks}
     ${photoHtml}
     ${sourcesList ? `<p><strong>מקורות מאמתים</strong></p><ul>${sourcesList}</ul>` : ''}
   `;
+
+  const subBox = document.getElementById('communitySubmitBox');
+  const subBtn = document.getElementById('openSubmitBtn');
+  const subFeedback = document.getElementById('communitySubmitFeedback');
+  const subForm = document.getElementById('communitySubmitForm');
+  const subPreview = document.getElementById('subPhotoPreview');
+  subBox.hidden = true;
+  subForm.reset();
+  subPreview.hidden = true;
+  subPreview.src = '';
+  compressedPhotoData = { base64: '', mime: '' };
+  subFeedback.textContent = '';
+  subFeedback.classList.remove('visible');
+  subBtn.onclick = () => {
+    subBox.hidden = !subBox.hidden;
+  };
 
   const copyBtn = document.getElementById('copyLinkBtn');
   copyBtn.textContent = 'העתק קישור לעסק';
@@ -878,6 +966,90 @@ async function loadCouncils() {
     .join('');
 }
 
+function compressImageToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1200;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        const b64 = dataUrl.split(',')[1] || '';
+        resolve({ dataUrl, base64: b64, mime: 'image/jpeg' });
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitCommunityUpdate(event) {
+  event.preventDefault();
+  if (!activeModalRestaurant) return;
+  const feedback = document.getElementById('communitySubmitFeedback');
+  const btn = document.getElementById('subSubmitBtn');
+  if (!KOSHER_API_BASE) {
+    feedback.textContent = 'שרת הדיווחים אינו מוגדר בסביבה זו.';
+    feedback.classList.add('visible');
+    return;
+  }
+
+  const payload = {
+    master_id: activeModalRestaurant.master_id,
+    business_name: activeModalRestaurant.name || '',
+    city: activeModalRestaurant.city || '',
+    submission_type: compressedPhotoData.base64 ? 'certificate_photo' : 'owner_update',
+    submitter_role: document.getElementById('subRole').value,
+    valid_until: document.getElementById('subValidUntil').value.trim(),
+    phone: document.getElementById('subPhone').value.trim(),
+    opening_hours: document.getElementById('subHours').value.trim(),
+    notes: document.getElementById('subNotes').value.trim(),
+    submitter_contact: document.getElementById('subContact').value.trim(),
+    photo_base64: compressedPhotoData.base64,
+    photo_mime: compressedPhotoData.mime,
+  };
+
+  btn.disabled = true;
+  feedback.textContent = 'שולח לאימות...';
+  feedback.classList.add('visible');
+  try {
+    const res = await fetch(`${KOSHER_API_BASE}/api/submissions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    feedback.textContent = data.message || 'הדיווח נשמר וממתין לאישור.';
+    if (res.ok) {
+      event.target.reset();
+      document.getElementById('subPhotoPreview').hidden = true;
+      compressedPhotoData = { base64: '', mime: '' };
+    }
+  } catch {
+    feedback.textContent = 'שגיאת תקשורת בעת השליחה. נסה שוב בעוד רגע.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function submitKeyRequest(event) {
   event.preventDefault();
   const payload = {
@@ -889,48 +1061,47 @@ async function submitKeyRequest(event) {
     volume: document.getElementById('reqVol').value,
   };
   const box = document.getElementById('keyRequestFeedback');
+  const endpoint = IS_STATIC && KOSHER_API_BASE ? `${KOSHER_API_BASE}/api/key-requests` : '/api/key-requests';
 
-  if (IS_STATIC) {
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    box.textContent = data.message || 'הבקשה נשמרה.';
+    box.classList.add('visible');
+    if (res.ok) event.target.reset();
+  } catch {
     const subject = encodeURIComponent(`בקשת מפתח API לכשרות ישראל מאת ${payload.name}`);
     const body = encodeURIComponent(
       `שלום עילי,\n\nשם: ${payload.name}\nדוא"ל: ${payload.email}\nפרויקט/ארגון: ${payload.organization}\nקישור: ${payload.project_url}\nהיקף שימוש: ${payload.volume}\nתיאור: ${payload.use_case}\n`
     );
-    box.innerHTML = `הבקשה מוכנה לשליחה ישירות במייל: <a href="mailto:ilaykid@gmail.com?subject=${subject}&body=${body}">לחץ כאן לפתיחת מייל מוכן אל ilaykid@gmail.com</a>.`;
+    box.innerHTML = `שליחה ישירה למייל: <a href="mailto:ilaykid@gmail.com?subject=${subject}&body=${body}">לחץ כאן לפתיחת מייל אל ilaykid@gmail.com</a>.`;
     box.classList.add('visible');
-    return;
   }
-
-  const res = await fetch('/api/key-requests', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json();
-  box.textContent = data.message || 'הבקשה נשמרה.';
-  box.classList.add('visible');
-  if (res.ok) event.target.reset();
 }
 
 async function runApiTest() {
   const path = document.getElementById('apiEndpointSelect').value;
   const key = document.getElementById('apiKeyInput').value.trim();
   const out = document.getElementById('apiLiveOutput');
+  const targetUrl = IS_STATIC && KOSHER_API_BASE ? `${KOSHER_API_BASE}${path}` : path;
 
-  if (IS_STATIC) {
-    out.textContent =
-      'בסביבת GitHub Pages הסטטית השרת אינו פעיל; לשליפת נתונים עם מפתח API התחבר לשרת הייעודי עם כותרת X-API-Key.';
-    return;
-  }
-
-  out.textContent = `שולח בקשה אל ${path}...`;
+  out.textContent = `שולח בקשה אל ${targetUrl}...`;
   const headers = {};
   if (key) headers['X-API-Key'] = key;
-  const res = await fetch(path, { headers });
-  const text = await res.text();
   try {
-    out.textContent = `HTTP ${res.status}\n` + JSON.stringify(JSON.parse(text), null, 2);
+    const res = await fetch(targetUrl, { headers });
+    const text = await res.text();
+    try {
+      out.textContent = `HTTP ${res.status}\n` + JSON.stringify(JSON.parse(text), null, 2);
+    } catch {
+      out.textContent = `HTTP ${res.status}\n` + text;
+    }
   } catch {
-    out.textContent = `HTTP ${res.status}\n` + text;
+    out.textContent = 'שגיאה בפנייה לשרת ה-API.';
   }
 }
 
@@ -993,6 +1164,25 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('councilStatus').addEventListener('change', loadCouncils);
   document.getElementById('keyRequestForm').addEventListener('submit', submitKeyRequest);
+  document.getElementById('communitySubmitForm').addEventListener('submit', submitCommunityUpdate);
+  document.getElementById('subPhoto').addEventListener('change', async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    const preview = document.getElementById('subPhotoPreview');
+    if (!file) {
+      compressedPhotoData = { base64: '', mime: '' };
+      preview.hidden = true;
+      return;
+    }
+    try {
+      const comp = await compressImageToDataUrl(file);
+      compressedPhotoData = { base64: comp.base64, mime: comp.mime };
+      preview.src = comp.dataUrl;
+      preview.hidden = false;
+    } catch {
+      compressedPhotoData = { base64: '', mime: '' };
+      preview.hidden = true;
+    }
+  });
 
   refreshWorkspace(1);
 });

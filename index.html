@@ -788,7 +788,7 @@
               <button type="button" class="btn-primary" onclick="runApiTest()">הרץ בדיקה</button>
             </div>
 
-            <pre id="apiLiveOutput" class="code-block">curl -H "X-API-Key: ksh_YOUR_KEY" http://127.0.0.1:8050/api/v1/restaurants?limit=10</pre>
+            <pre id="apiLiveOutput" class="code-block">curl -H "X-API-Key: ksh_YOUR_KEY" https://kosher-il-api.ilaykid.workers.dev/api/v1/restaurants?limit=10</pre>
           </div>
         </div>
       </div>
@@ -808,14 +808,63 @@
       <button type="button" class="modal-close-btn" aria-label="סגירת חלון" onclick="closeDetailModal()">&times;</button>
     </div>
     <div id="modalBody" class="biz-sub modal-body"></div>
+
+    <div id="communitySubmitBox" class="community-form-box" hidden>
+      <h4 class="sub-heading" style="font-size: 1rem; margin-bottom: 8px;">העלאת צילום תעודת כשרות או עדכון פרטים</h4>
+      <form id="communitySubmitForm" class="form-stack">
+        <div>
+          <label class="field-label" for="subRole">אני מדווח/ת בתור</label>
+          <select id="subRole" class="field-select">
+            <option value="customer">לקוח / גולש באתר</option>
+            <option value="owner">בעל/ת העסק</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="subPhoto">צילום תעודת כשרות (דחיסה אוטומטית לפני שליחה)</label>
+          <input id="subPhoto" class="field-input" type="file" accept="image/*" />
+          <img id="subPhotoPreview" class="community-preview-img" hidden alt="תצוגה מקדימה של צילום התעודה" />
+        </div>
+        <div class="community-grid-2">
+          <div>
+            <label class="field-label" for="subValidUntil">תוקף תעודה (לדוגמה 2027-06-30)</label>
+            <input id="subValidUntil" class="field-input" type="text" placeholder="אופציונלי" />
+          </div>
+          <div>
+            <label class="field-label" for="subPhone">טלפון העסק</label>
+            <input id="subPhone" class="field-input" type="text" placeholder="אופציונלי" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="subHours">שעות פתיחה</label>
+          <input id="subHours" class="field-input" type="text" placeholder="לדוגמה: א-ה 09:00-22:00, ו 09:00-14:00" />
+        </div>
+        <div>
+          <label class="field-label" for="subNotes">הערות או פירוט העדכון</label>
+          <textarea id="subNotes" class="field-textarea" rows="2" placeholder="פירוט תיקון כתובת, רמת כשרות או שינוי"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="subContact">שם או טלפון/מייל לחזרה (אופציונלי)</label>
+          <input id="subContact" class="field-input" type="text" placeholder="לא חובה" />
+        </div>
+        <div>
+          <button type="submit" id="subSubmitBtn" class="btn-primary">שלח לאימות ופרסום</button>
+        </div>
+      </form>
+      <div id="communitySubmitFeedback" class="form-feedback"></div>
+    </div>
+
     <div class="modal-actions">
+      <button type="button" id="openSubmitBtn" class="btn-subtle">העלאת צילום תעודה / עדכון עסק</button>
       <button type="button" id="copyLinkBtn" class="btn-subtle">העתק קישור לעסק</button>
-      <a id="reportErrorLink" class="btn-subtle" href="mailto:ilaykid@gmail.com">דווח על טעות</a>
+      <a id="reportErrorLink" class="btn-subtle" href="mailto:ilaykid@gmail.com">דווח במייל על טעות</a>
       <button type="button" class="btn-primary" onclick="closeDetailModal()">סגירה</button>
     </div>
   </dialog>
 
-  <script>window.KOSHER_STATIC_MODE = true;</script>
+  <script>
+    window.KOSHER_STATIC_MODE = true;
+    window.KOSHER_API_BASE = 'https://kosher-il-api.ilaykid.workers.dev';
+  </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
   <script src="./assets/app.js"></script>

@@ -975,6 +975,30 @@ dialog::backdrop {
   text-decoration: none;
 }
 
+.community-form-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.community-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.community-preview-img {
+  margin-top: 8px;
+  max-height: 180px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
 .revocation-alert {
   background: #FEF2F2;
   border: 1px solid #FECACA;
