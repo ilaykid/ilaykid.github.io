@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>כשרות ישראל · מפת מסעדות כשרות ותעודות מאומתות</title>
-  <meta name="description" content="איתור מסעדות ובתי אוכל כשרים בישראל על המפה, כולל צילומי תעודות כשרות, אימות מול הרבנות והבד&quot;ץ והתרעות הסרת כשרות." />
+  <meta name="description" content="איתור מסעדות ובתי אוכל כשרים בישראל על המפה, כולל צילומי תעודות כשרות, סמלי גופי הכשרות, אימות מול הרבנות והבד&quot;ץ והתרעות הסרת כשרות." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,167 +15,207 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand-lockup">
+      <div class="brand-lockup" onclick="switchView('workspace')" role="button" tabindex="0" aria-label="חזרה למפת כשרות ישראל">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="36" height="36" rx="10" fill="#0B1F33" />
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="11" fill="#0B1F33" />
             <path d="M18 6.5C13.3 6.5 9.5 10.2 9.5 14.9C9.5 20.6 16.4 27.6 17.3 28.5C17.7 28.9 18.3 28.9 18.7 28.5C19.6 27.6 26.5 20.6 26.5 14.9C26.5 10.2 22.7 6.5 18 6.5Z" fill="#0F766E" stroke="#F6F5F0" stroke-width="1.5" />
             <path d="M14.6 14.9L17 17.3L21.8 12.5" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </span>
         <div class="brand-group">
           <h1 class="brand-title">כשרות ישראל</h1>
-          <span class="brand-meta">7,451 עסקים מאומתים בישראל</span>
+          <span class="brand-meta">7,451 עסקים</span>
+        </div>
+      </div>
+
+      <div id="headerSearchWrap" class="header-search-wrap">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"></circle>
+          <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+        </svg>
+        <input id="qInput" class="field-input search-field" type="text" placeholder="חיפוש מסעדה, עיר, רחוב או כשרות..." />
+        <button type="button" id="clearQBtn" class="clear-input-btn" aria-label="נקה חיפוש" title="נקה חיפוש" hidden>&times;</button>
+        <div class="search-embedded-actions">
+          <button type="button" id="clearFiltersBtn" class="icon-pill-btn" aria-label="נקה סינון" title="נקה סינון" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+          <button type="button" id="toggleFiltersBtn" class="icon-pill-btn toggle-filters-btn" aria-expanded="false" aria-controls="advancedFilters" aria-label="סינון מתקדם" title="סינון מתקדם">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+              <circle cx="9" cy="7" r="2.5" fill="var(--surface)"></circle>
+              <circle cx="15" cy="17" r="2.5" fill="var(--surface)"></circle>
+            </svg>
+            <span id="activeFilterCount" class="filter-badge" hidden>0</span>
+          </button>
         </div>
       </div>
 
       <nav class="nav-bar" aria-label="ניווט ראשי">
-        <button type="button" class="nav-btn active" data-view="workspace" onclick="switchView('workspace')">מפת כשרות</button>
-        <button type="button" class="nav-btn" data-view="revocations" onclick="switchView('revocations')">אזהרות והסרות</button>
-        <button type="button" class="nav-btn" data-view="councils" onclick="switchView('councils')">מדד המועצות</button>
-        <button type="button" class="nav-btn" data-view="api" onclick="switchView('api')">למפתחים (API)</button>
+        <button type="button" class="nav-btn active" data-view="workspace" aria-label="מפת כשרות" onclick="switchView('workspace')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+          <span>מפה</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="revocations" aria-label="אזהרות והסרות" onclick="switchView('revocations')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3Z"></path>
+            <line x1="12" y1="8.5" x2="12" y2="12.5"></line>
+            <circle cx="12" cy="15.8" r="0.8" fill="currentColor"></circle>
+          </svg>
+          <span>אזהרות</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="councils" aria-label="מדד המועצות" onclick="switchView('councils')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M3 18h18M4 10l8-5 8 5"></path>
+          </svg>
+          <span>מועצות</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="api" aria-label="למפתחים (API)" onclick="switchView('api')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>API</span>
+        </button>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- View 1: Consumer Map + Directory Split Workspace -->
+    <!-- View 1: Full-Bleed Map + Directory Split Workspace -->
     <section id="view-workspace" class="view-panel active">
-      <div class="workspace-shell">
-        <div class="command-bar">
-          <div class="search-bar-row">
-            <div class="search-input-wrap">
-              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7.5"></circle>
-                <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
-              </svg>
-              <input id="qInput" class="field-input search-field" type="text" placeholder="מה בא לך לאכול? חפש מסעדה, עיר, רחוב או בד&quot;ץ..." />
-              <button type="button" id="clearQBtn" class="clear-input-btn" aria-label="נקה חיפוש" hidden>&times;</button>
-            </div>
+      <div class="category-ribbon-bar">
+        <div class="quick-chips-row" role="group" aria-label="סינון מהיר לפי סגנון וכשרות">
+          <button type="button" class="quick-chip active" data-quick-type="all" data-quick-val="">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span>הכול</span>
+          </button>
 
-            <button type="button" id="toggleFiltersBtn" class="btn-subtle toggle-filters-btn" aria-expanded="false" aria-controls="advancedFilters">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="4" y1="7" x2="20" y2="7"></line>
-                <line x1="4" y1="17" x2="20" y2="17"></line>
-                <circle cx="9" cy="7" r="2.5" fill="var(--surface)"></circle>
-                <circle cx="15" cy="17" r="2.5" fill="var(--surface)"></circle>
-              </svg>
-              <span>סינון מתקדם</span>
-              <span id="activeFilterCount" class="filter-badge" hidden>0</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="מהדרין">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3Z"></path>
+              <path d="M9.5 12.2l1.8 1.8 3.6-3.8"></path>
+            </svg>
+            <span>מהדרין</span>
+          </button>
 
-            <button type="button" id="clearFiltersBtn" class="btn-subtle clear-all-btn" hidden>נקה הכול</button>
-          </div>
+          <button type="button" class="quick-chip quick-chip-photo" data-quick-type="photo" data-quick-val="1" title="צילום תעודה פיזית (86)">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"></path>
+              <circle cx="12" cy="13.5" r="3.2"></circle>
+            </svg>
+            <span>מצולמת</span>
+          </button>
 
-          <div class="quick-chips-row" role="group" aria-label="סינון מהיר לפי סגנון וכשרות">
-            <button type="button" class="quick-chip active" data-quick-type="all" data-quick-val="">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-              </svg>
-              <span>הכול</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="פיצה ואיטלקי">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3L3.5 18.5a15 15 0 0 0 17 0L12 3Z"></path>
+              <circle cx="10.5" cy="12.5" r="1"></circle>
+              <circle cx="14" cy="14" r="1"></circle>
+            </svg>
+            <span>פיצה</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="מהדרין">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3Z"></path>
-                <path d="M9.5 12.2l1.8 1.8 3.6-3.8"></path>
-              </svg>
-              <span>מהדרין</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="המבורגר ובשרים">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 10c0-3 3-5 7-5s7 2 7 5H5Z"></path>
+              <path d="M4 13.5h16"></path>
+              <path d="M5 17h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"></path>
+            </svg>
+            <span>בורגר</span>
+          </button>
 
-            <button type="button" class="quick-chip quick-chip-photo" data-quick-type="photo" data-quick-val="1">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"></path>
-                <circle cx="12" cy="13.5" r="3.2"></circle>
-              </svg>
-              <span>תעודה מצולמת (86)</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="חומוס">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h16a8 8 0 0 1-16 0Z"></path>
+              <circle cx="12" cy="12" r="2.2"></circle>
+              <path d="M7 9.5c2-.8 8-.8 10 0"></path>
+            </svg>
+            <span>חומוס</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="פיצה ואיטלקי">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3L3.5 18.5a15 15 0 0 0 17 0L12 3Z"></path>
-                <circle cx="10.5" cy="12.5" r="1"></circle>
-                <circle cx="14" cy="14" r="1"></circle>
-              </svg>
-              <span>פיצה ואיטלקי</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="שווארמה ופלאפל">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v18"></path>
+              <path d="M8 7h8l-1.2 10H9.2L8 7Z"></path>
+            </svg>
+            <span>שווארמה</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="המבורגר ובשרים">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 10c0-3 3-5 7-5s7 2 7 5H5Z"></path>
-                <path d="M4 13.5h16"></path>
-                <path d="M5 17h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"></path>
-              </svg>
-              <span>המבורגר ובשרים</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="סושי ואסייתי">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="10" rx="7" ry="4"></ellipse>
+              <path d="M5 10v4c0 2.2 3.1 4 7 4s7-1.8 7-4v-4"></path>
+              <circle cx="12" cy="10" r="1.5"></circle>
+            </svg>
+            <span>סושי</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="חומוס">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 12h16a8 8 0 0 1-16 0Z"></path>
-                <circle cx="12" cy="12" r="2.2"></circle>
-                <path d="M7 9.5c2-.8 8-.8 10 0"></path>
-              </svg>
-              <span>חומוס</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="בית קפה">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"></path>
+              <path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"></path>
+              <path d="M8 4.5v2.5M12 4.5v2.5"></path>
+            </svg>
+            <span>קפה</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="שווארמה ופלאפל">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v18"></path>
-                <path d="M8 7h8l-1.2 10H9.2L8 7Z"></path>
-              </svg>
-              <span>שווארמה ופלאפל</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="מאפייה וקונדיטוריה">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 16c-1.5-1.5-2-4-.5-6 1.5-2 4.5-3 6.5-3s5 1 6.5 3c1.5 2 1 4.5-.5 6H6Z"></path>
+              <path d="M9.5 7.5v5.5M14.5 7.5v5.5"></path>
+            </svg>
+            <span>מאפייה</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="סושי ואסייתי">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <ellipse cx="12" cy="10" rx="7" ry="4"></ellipse>
-                <path d="M5 10v4c0 2.2 3.1 4 7 4s7-1.8 7-4v-4"></path>
-                <circle cx="12" cy="10" r="1.5"></circle>
-              </svg>
-              <span>סושי ואסייתי</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="גלידרייה וקינוחים">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 12a4 4 0 1 1 8 0"></path>
+              <path d="M8.5 12L12 20.5 15.5 12H8.5Z"></path>
+            </svg>
+            <span>גלידה</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="בית קפה">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"></path>
-                <path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"></path>
-                <path d="M8 4.5v2.5M12 4.5v2.5"></path>
-              </svg>
-              <span>בית קפה</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="חלבי">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6h8l2 4v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-9l2-4Z"></path>
+              <path d="M9 3h6v3H9z"></path>
+              <path d="M9.5 14h5"></path>
+            </svg>
+            <span>חלבי</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="מאפייה וקונדיטוריה">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 16c-1.5-1.5-2-4-.5-6 1.5-2 4.5-3 6.5-3s5 1 6.5 3c1.5 2 1 4.5-.5 6H6Z"></path>
-                <path d="M9.5 7.5v5.5M14.5 7.5v5.5"></path>
-              </svg>
-              <span>מאפייה</span>
-            </button>
+          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="בשרי">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3c2.5 3 5 5.6 5 9a5 5 0 1 1-10 0c0-2 .9-3.9 2.3-5.4.2 1.7 1.3 2.7 2.4 2.7C11.4 7.3 11.4 5 12 3Z"></path>
+            </svg>
+            <span>בשרי</span>
+          </button>
 
-            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="גלידרייה וקינוחים">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 12a4 4 0 1 1 8 0"></path>
-                <path d="M8.5 12L12 20.5 15.5 12H8.5Z"></path>
-              </svg>
-              <span>גלידה וקינוחים</span>
-            </button>
-
-            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="חלבי">
-              <span>חלבי</span>
-            </button>
-            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="בשרי">
-              <span>בשרי</span>
-            </button>
-            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="פרווה">
-              <span>פרווה</span>
-            </button>
-          </div>
+          <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="פרווה">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 19C6 11 12 5 20 5c0 8-6 14-14 14Z"></path>
+              <path d="M6 19c3-4 7-7 11-9"></path>
+            </svg>
+            <span>פרווה</span>
+          </button>
         </div>
+      </div>
 
-        <div id="advancedFilters" class="advanced-filters">
+      <div id="advancedFilters" class="advanced-filters">
+        <div class="advanced-filters-inner">
           <div class="filter-strip">
             <div class="filter-field">
               <label class="filter-field-label" for="citySelect">יישוב</label>
@@ -704,31 +744,51 @@
             <div class="toggles-group">
               <label class="switch-label">
                 <input id="photoOnly" type="checkbox" />
-                <span>הצג רק מקומות עם צילום תעודה פיזית (86)</span>
+                <span>צילום תעודה פיזית בלבד (86)</span>
               </label>
               <label class="switch-label">
                 <input id="exactOnly" type="checkbox" />
-                <span>הצג רק מקומות במיקום מדויק על המפה</span>
+                <span>מיקום מדויק על המפה</span>
               </label>
             </div>
             <div class="filter-drawer-actions">
               <button type="button" class="btn-subtle" onclick="resetAllFilters()">איפוס</button>
-              <button type="button" id="closeFiltersBtn" class="btn-primary btn-sm">החל וסגור</button>
+              <button type="button" id="closeFiltersBtn" class="btn-primary btn-sm">הצג תוצאות</button>
             </div>
           </div>
         </div>
+      </div>
 
+      <div class="workspace-shell">
         <div class="mobile-view-switch">
-          <button type="button" class="mobile-pane-btn active" data-pane="map" onclick="setMobilePane('map')">מפה</button>
-          <button type="button" class="mobile-pane-btn" data-pane="list" onclick="setMobilePane('list')">רשימה</button>
+          <button type="button" class="mobile-pane-btn active" data-pane="map" onclick="setMobilePane('map')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+              <line x1="9" y1="3" x2="9" y2="18"></line>
+              <line x1="15" y1="6" x2="15" y2="21"></line>
+            </svg>
+            <span>מפה</span>
+          </button>
+          <button type="button" class="mobile-pane-btn" data-pane="list" onclick="setMobilePane('list')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <circle cx="4" cy="6" r="1" fill="currentColor"></circle>
+              <circle cx="4" cy="12" r="1" fill="currentColor"></circle>
+              <circle cx="4" cy="18" r="1" fill="currentColor"></circle>
+            </svg>
+            <span>רשימה</span>
+          </button>
         </div>
 
         <div id="splitWorkspace" class="split-workspace" data-mobile-view="map">
           <div class="map-pane">
             <div id="mapContainer"></div>
+
             <div class="map-floating-controls">
-              <button type="button" id="locateMeBtn" class="map-chip-btn" aria-pressed="false">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button type="button" id="locateMeBtn" class="map-icon-btn" aria-pressed="false" aria-label="מקומות קרובים אליי" title="מקומות קרובים אליי">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="7"></circle>
                   <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
                   <line x1="12" y1="2" x2="12" y2="5"></line>
@@ -736,31 +796,37 @@
                   <line x1="2" y1="12" x2="5" y2="12"></line>
                   <line x1="19" y1="12" x2="22" y2="12"></line>
                 </svg>
-                <span>לידי</span>
               </button>
-              <button type="button" id="mapBoundsBtn" class="map-chip-btn" aria-pressed="false">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button type="button" id="mapBoundsBtn" class="map-icon-btn" aria-pressed="false" aria-label="חפש באזור המפה" title="חפש באזור המפה">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M4 9V5a1 1 0 0 1 1-1h4"></path>
                   <path d="M15 4h4a1 1 0 0 1 1 1v4"></path>
                   <path d="M20 15v4a1 1 0 0 1-1 1h-4"></path>
                   <path d="M9 20H5a1 1 0 0 1-1-1v-4"></path>
                 </svg>
-                <span>חפש באזור זה</span>
               </button>
             </div>
 
-            <div class="map-style-switcher" role="group" aria-label="סגנון מפה">
-              <button type="button" class="map-style-btn active" data-basemap="clean">נקייה</button>
-              <button type="button" class="map-style-btn" data-basemap="light">בהירה</button>
-              <button type="button" class="map-style-btn" data-basemap="osm">צבעונית</button>
-              <button type="button" class="map-style-btn" data-basemap="satellite">לוויין</button>
+            <div class="map-layers-wrap">
+              <button type="button" id="mapLayersToggle" class="map-icon-btn" aria-expanded="false" aria-controls="mapStylePopover" aria-label="סגנון מפה" title="סגנון מפה">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <polyline points="2 12 12 17 22 12"></polyline>
+                  <polyline points="2 17 12 22 22 17"></polyline>
+                </svg>
+              </button>
+              <div id="mapStylePopover" class="map-style-switcher" role="group" aria-label="סגנון מפה" hidden>
+                <button type="button" class="map-style-btn active" data-basemap="clean"><i class="swatch-dot sw-clean"></i>נקייה</button>
+                <button type="button" class="map-style-btn" data-basemap="light"><i class="swatch-dot sw-light"></i>בהירה</button>
+                <button type="button" class="map-style-btn" data-basemap="osm"><i class="swatch-dot sw-osm"></i>צבעונית</button>
+                <button type="button" class="map-style-btn" data-basemap="satellite"><i class="swatch-dot sw-sat"></i>לוויין</button>
+              </div>
             </div>
 
             <div class="map-legend" aria-label="מקרא סמני מפה">
-              <span><i class="legend-dot" style="background:#0F766E;"></i>כשר בתוקף</span>
-              <span><i class="legend-dot" style="background:#5B21B6;"></i>תעודה מצולמת</span>
+              <span><i class="legend-dot" style="background:#0F766E;"></i>בתוקף</span>
+              <span><i class="legend-dot" style="background:#5B21B6;"></i>מצולמת</span>
               <span><i class="legend-dot" style="background:#B45309;"></i>פג תוקף</span>
-              <span><i class="legend-dot" style="background:#475569;"></i>מאומת ללא תאריך</span>
             </div>
           </div>
 
@@ -771,9 +837,9 @@
                 <span id="liveSummary" class="live-summary"></span>
               </div>
               <select id="sortSelect" class="field-select sort-select" aria-label="מיון תוצאות">
-                <option value="default">מיון מומלץ</option>
-                <option value="distance">הכי קרובים אליי</option>
-                <option value="photo_first">עם צילום תעודה תחילה</option>
+                <option value="default">מומלצים</option>
+                <option value="distance">קרוב אליי</option>
+                <option value="photo_first">תעודה מצולמת</option>
                 <option value="name_asc">לפי א-ב</option>
               </select>
             </div>
@@ -781,9 +847,17 @@
             <div id="resultsList" class="list-scroll"></div>
 
             <div class="list-pagination">
-              <button type="button" class="btn-subtle" id="prevPageBtn" onclick="changePage(-1)">הקודם</button>
+              <button type="button" class="page-icon-btn" id="prevPageBtn" aria-label="הקודם" title="הקודם" onclick="changePage(-1)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
               <span id="pageInfo"></span>
-              <button type="button" class="btn-subtle" id="nextPageBtn" onclick="changePage(1)">הבא</button>
+              <button type="button" class="page-icon-btn" id="nextPageBtn" aria-label="הבא" title="הבא" onclick="changePage(1)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
             </div>
           </div>
         </div>
@@ -954,7 +1028,7 @@
                 <option value="/api/v1/map?photo_only=1&amp;limit=3">/api/v1/map</option>
                 <option value="/api/v1/export?limit=2">/api/v1/export</option>
               </select>
-              <button type="button" class="btn-primary" onclick="runApiTest()">שליחת בקשת בדיקה</button>
+              <button type="button" class="btn-primary" onclick="runApiTest()">בדיקה</button>
             </div>
 
             <pre id="apiLiveOutput" class="code-block">curl -H "X-API-Key: ksh_YOUR_KEY" https://kosher-il-api.ilaykid.workers.dev/api/v1/restaurants?limit=10</pre>
@@ -966,16 +1040,19 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>כשרות ישראל · מיזם ציבורי בקוד פתוח (MIT) · נתוני כשרות בייחוס לרשות המנפיקה · מפה: OpenStreetMap</span>
-      <span>יצירת קשר ובקשות API: ilaykid@gmail.com</span>
+      <span>כשרות ישראל · מיזם ציבורי בקוד פתוח (MIT) · נתוני כשרות בייחוס לרשות המנפיקה · OpenStreetMap</span>
+      <span>ilaykid@gmail.com</span>
     </div>
   </footer>
 
   <dialog id="detailModal">
     <div class="modal-header">
-      <div class="modal-title-group">
-        <h3 id="modalTitle" class="modal-title"></h3>
-        <p id="modalSubtitle" class="modal-subtitle"></p>
+      <div class="modal-header-main">
+        <div id="modalEmblem" class="modal-emblem"></div>
+        <div class="modal-title-group">
+          <h3 id="modalTitle" class="modal-title"></h3>
+          <p id="modalSubtitle" class="modal-subtitle"></p>
+        </div>
       </div>
       <button type="button" class="modal-close-btn" aria-label="סגירת חלון" onclick="closeDetailModal()">&times;</button>
     </div>
@@ -1029,10 +1106,14 @@
     </div>
 
     <div class="modal-actions">
-      <button type="button" id="openSubmitBtn" class="btn-subtle">הוספת צילום או עדכון</button>
-      <button type="button" id="copyLinkBtn" class="btn-subtle">שיתוף קישור</button>
-      <a id="reportErrorLink" class="btn-subtle" href="mailto:ilaykid@gmail.com">דיווח על טעות</a>
-      <button type="button" class="btn-primary modal-done-btn" onclick="closeDetailModal()">סגירה</button>
+      <a id="reportErrorLink" class="report-flag-link" href="mailto:ilaykid@gmail.com">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+          <line x1="4" y1="22" x2="4" y2="15"></line>
+        </svg>
+        <span>דיווח על טעות</span>
+      </a>
+      <button type="button" class="btn-primary btn-sm" onclick="closeDetailModal()">סגירה</button>
     </div>
   </dialog>
 

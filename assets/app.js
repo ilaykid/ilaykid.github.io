@@ -13,6 +13,7 @@ let activeBasemapKey = 'clean';
 let markerCluster = null;
 let markerById = new Map();
 let pinIconCache = new Map();
+let sealSvgCache = new Map();
 let staticCache = null;
 let revocationsCache = null;
 let communityOverlays = null;
@@ -24,6 +25,54 @@ let userLocMarker = null;
 let filterByMapBounds = false;
 let suppressAutoFit = false;
 let initialHashHandled = false;
+
+/* Recognizable Brand Logo & Icon SVGs */
+const WAZE_LOGO_SVG =
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+  '<path d="M12.5 3.5c-4.7 0-8.2 3.3-8.2 7.5 0 1.4.4 2.7 1.1 3.8-.5.8-1.4 1.2-2.2 1.2 1 1.6 2.8 2.4 4.8 2.4h1.1c.6 1 1.6 1.6 2.8 1.6s2.2-.6 2.8-1.6h1.2c2.9 0 5.4-2.5 5.4-6.7 0-4.7-3.8-8.2-8.8-8.2Z" fill="#33CCFF" stroke="#0B1F33" stroke-width="1.5" stroke-linejoin="round"/>' +
+  '<circle cx="10.2" cy="10" r="1.15" fill="#0B1F33"/>' +
+  '<circle cx="14.8" cy="10" r="1.15" fill="#0B1F33"/>' +
+  '<path d="M9.6 13.2c1.2 1.2 3.6 1.2 4.8 0" stroke="#0B1F33" stroke-width="1.4" stroke-linecap="round"/>' +
+  '<circle cx="8.8" cy="19" r="1.4" fill="#0B1F33"/>' +
+  '<circle cx="15.8" cy="19" r="1.4" fill="#0B1F33"/>' +
+  '</svg>';
+
+const GMAPS_LOGO_SVG =
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+  '<path d="M12 2.5c-4.14 0-7.5 3.36-7.5 7.5 0 2.02.8 3.85 2.1 5.2L12 10l4.9-5.82A7.46 7.46 0 0 0 12 2.5Z" fill="#EA4335"/>' +
+  '<path d="M16.9 4.18 12 10l5.4 4.6A7.47 7.47 0 0 0 19.5 10c0-2.34-1.07-4.43-2.6-5.82Z" fill="#4285F4"/>' +
+  '<path d="M6.6 15.2c1.48 1.6 3.55 3.92 4.66 5.83.33.56 1.15.56 1.48 0 1.11-1.91 3.18-4.23 4.66-5.83L12 10l-5.4 5.2Z" fill="#34A853"/>' +
+  '<path d="M12 2.5c-1.85 0-3.54.67-4.85 1.78L12 10l4.85-5.72A7.45 7.45 0 0 0 12 2.5Z" fill="#FBBC04" opacity="0.35"/>' +
+  '<circle cx="12" cy="9.8" r="2.9" fill="#FFFFFF"/>' +
+  '<circle cx="12" cy="9.8" r="1.45" fill="#1A73E8"/>' +
+  '</svg>';
+
+const PHONE_ICON_SVG =
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z"/>' +
+  '</svg>';
+
+const SHARE_ICON_SVG =
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' +
+  '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>' +
+  '</svg>';
+
+const CHECK_ICON_SVG =
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<polyline points="20 6 9 17 4 12"/>' +
+  '</svg>';
+
+const CAMERA_PLUS_ICON_SVG =
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>' +
+  '<circle cx="12" cy="13.5" r="3.2"/>' +
+  '</svg>';
+
+const EXPAND_ICON_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<polyline points="15 18 9 12 15 6"/>' +
+  '</svg>';
 
 const BASEMAPS = {
   clean: {
@@ -121,6 +170,21 @@ function statusMeta(st) {
   return { label: 'מאומת ללא תאריך', cls: 'st-unknown', pill: 'sp-neutral', dot: '#64748B' };
 }
 
+function statusIconHtml(st) {
+  const m = statusMeta(st);
+  let inner = '<path d="M8.5 12l2.3 2.3 4.7-4.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>';
+  if (st === 'expired') {
+    inner = '<path d="M12 7.5v5l3 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  } else if (st === 'revoked') {
+    inner = '<line x1="12" y1="8" x2="12" y2="12.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="15.8" r="1" fill="#FFFFFF"/>';
+  }
+  return (
+    `<span class="status-icon-badge" title="${esc(m.label)}" aria-label="${esc(m.label)}">` +
+    `<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="${m.dot}"/>${inner}</svg>` +
+    `</span>`
+  );
+}
+
 function certKindLabel(kind) {
   if (kind === 'physical_photo') return 'תעודה מצולמת';
   if (kind === 'official_pdf') return 'תעודת PDF רשמית';
@@ -137,48 +201,96 @@ function geoLabel(prec) {
   return 'כתובת בלבד';
 }
 
-function cuisineVisualTile(item) {
-  if (item.physical_certificate_url) {
-    return `<div class="biz-tile biz-tile-photo" title="צילום תעודה רשמית"><img src="${esc(item.physical_certificate_url)}" alt="" loading="lazy" /></div>`;
-  }
-  const c = ((item.cuisines || [])[0] || '').trim();
-  let tone = 'biz-tile-teal';
-  let svg =
-    '<path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3Z"></path><path d="M9.5 12.2l1.8 1.8 3.6-3.8"></path>';
-
+function cuisineMicroIcon(cuisines) {
+  const c = ((cuisines || [])[0] || '').trim();
+  if (!c) return '';
+  let path = '';
   if (c === 'פיצה ואיטלקי') {
-    tone = 'biz-tile-warm';
-    svg = '<path d="M12 3L3.5 18.5a15 15 0 0 0 17 0L12 3Z"></path><circle cx="10.5" cy="12.5" r="1"></circle><circle cx="14" cy="14" r="1"></circle>';
+    path = '<path d="M12 3L3.5 18.5a15 15 0 0 0 17 0L12 3Z"/>';
   } else if (c === 'המבורגר ובשרים') {
-    tone = 'biz-tile-warm';
-    svg = '<path d="M5 10c0-3 3-5 7-5s7 2 7 5H5Z"></path><path d="M4 13.5h16"></path><path d="M5 17h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"></path>';
+    path = '<path d="M5 10c0-3 3-5 7-5s7 2 7 5H5ZM4 13.5h16M5 17h14"/>';
   } else if (c === 'בית קפה') {
-    tone = 'biz-tile-warm';
-    svg = '<path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"></path><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"></path><path d="M8 4.5v2.5M12 4.5v2.5"></path>';
+    path = '<path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4ZM16 11h2a2.5 2.5 0 0 1 0 5h-2"/>';
   } else if (c === 'מאפייה וקונדיטוריה') {
-    tone = 'biz-tile-warm';
-    svg = '<path d="M6 16c-1.5-1.5-2-4-.5-6 1.5-2 4.5-3 6.5-3s5 1 6.5 3c1.5 2 1 4.5-.5 6H6Z"></path><path d="M9.5 7.5v5.5M14.5 7.5v5.5"></path>';
+    path = '<path d="M6 16c-1.5-1.5-2-4-.5-6 1.5-2 4.5-3 6.5-3s5 1 6.5 3c1.5 2 1 4.5-.5 6H6Z"/>';
   } else if (c === 'סושי ואסייתי') {
-    tone = 'biz-tile-slate';
-    svg = '<ellipse cx="12" cy="10" rx="7" ry="4"></ellipse><path d="M5 10v4c0 2.2 3.1 4 7 4s7-1.8 7-4v-4"></path><circle cx="12" cy="10" r="1.5"></circle>';
+    path = '<ellipse cx="12" cy="10" rx="7" ry="4"/><path d="M5 10v4c0 2.2 3.1 4 7 4s7-1.8 7-4v-4"/>';
   } else if (c === 'גלידרייה וקינוחים') {
-    tone = 'biz-tile-warm';
-    svg = '<path d="M8 12a4 4 0 1 1 8 0"></path><path d="M8.5 12L12 20.5 15.5 12H8.5Z"></path>';
+    path = '<path d="M8 12a4 4 0 1 1 8 0M8.5 12L12 20.5 15.5 12"/>';
   } else if (c === 'חומוס') {
-    tone = 'biz-tile-warm';
-    svg = '<path d="M4 12h16a8 8 0 0 1-16 0Z"></path><circle cx="12" cy="12" r="2.2"></circle>';
+    path = '<path d="M4 12h16a8 8 0 0 1-16 0Z"/><circle cx="12" cy="12" r="2"/>';
   } else if (c === 'שווארמה ופלאפל') {
-    tone = 'biz-tile-warm';
-    svg = '<path d="M12 3v18"></path><path d="M8 7h8l-1.2 10H9.2L8 7Z"></path>';
+    path = '<path d="M12 3v18M8 7h8l-1.2 10H9.2L8 7Z"/>';
   } else if (c === 'כריכים ושניצל') {
-    tone = 'biz-tile-slate';
-    svg = '<path d="M4 11c0-3 3.5-5 8-5s8 2 8 5H4Z"></path><path d="M4 15h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path>';
+    path = '<path d="M4 11c0-3 3.5-5 8-5s8 2 8 5H4ZM4 15h16"/>';
   } else if (c === 'דגים') {
-    tone = 'biz-tile-teal';
-    svg = '<path d="M4 12s3.5-5 9-5c3.5 0 6 2 7.5 5-1.5 3-4 5-7.5 5-5.5 0-9-5-9-5Z"></path><circle cx="15" cy="11" r="1"></circle>';
+    path = '<path d="M4 12s3.5-5 9-5c3.5 0 6 2 7.5 5-1.5 3-4 5-7.5 5-5.5 0-9-5-9-5Z"/>';
+  } else {
+    return '';
   }
+  return `<span class="cuisine-micro-icon" title="${esc(c)}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
+}
 
-  return `<div class="biz-tile ${tone}" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div>`;
+function resolveAuthoritySealSpec(item) {
+  const bodies = (item.kashrut_bodies || []).join(' ');
+  const tags = (item.kashrut_tags || []).concat(item.kashrut_levels || []).join(' ');
+  const all = `${bodies} ${tags}`;
+
+  if (all.includes('בית יוסף')) {
+    return { key: 'beityosef', bg: '#13294B', rim: '#D4AF37', fg: '#FEF3C7', label: 'ב״י', sub: 'בד״ץ', size: 15 };
+  }
+  if (all.includes('העדה החרדית')) {
+    return { key: 'eidah', bg: '#581C24', rim: '#EAB308', fg: '#FEF3C7', label: 'ע״ח', sub: 'ירושלים', size: 14 };
+  }
+  if (all.includes('חתם סופר')) {
+    return { key: 'sofer', bg: '#2E2B5F', rim: '#EAB308', fg: '#F8FAFC', label: 'ח״ס', sub: 'בד״ץ', size: 14 };
+  }
+  if (all.includes('רובין')) {
+    return { key: 'rubin', bg: '#064E3B', rim: '#D4AF37', fg: '#ECFDF5', label: 'רובין', sub: 'מהדרין', size: 11 };
+  }
+  if (all.includes('לנדא')) {
+    return { key: 'landau', bg: '#1E293B', rim: '#CBD5E1', fg: '#F8FAFC', label: 'לנדא', sub: 'ב״ב', size: 11.5 };
+  }
+  if (all.includes('מחפוד') || all.includes('יורה דעה')) {
+    return { key: 'mahfud', bg: '#6B3410', rim: '#F59E0B', fg: '#FFFBEB', label: 'י״ד', sub: 'מחפוד', size: 14 };
+  }
+  if (all.includes('צהר')) {
+    return { key: 'tzohar', bg: '#0369A1', rim: '#BAE6FD', fg: '#FFFFFF', label: 'צהר', sub: 'פיקוח', size: 12 };
+  }
+  if (all.includes('קהילות') || all.includes('בעלז') || all.includes('מחזיקי הדת') || all.includes('אגודת ישראל') || all.includes('שארית')) {
+    return { key: 'badatz', bg: '#3B2F1E', rim: '#D4AF37', fg: '#FEF3C7', label: 'בד״ץ', sub: 'מהדרין', size: 12 };
+  }
+  if (all.includes('מהדרין')) {
+    return { key: 'mehadrin', bg: '#0F766E', rim: '#FDE68A', fg: '#FFFFFF', label: 'מהד׳', sub: 'כשרות', size: 12.5 };
+  }
+  return { key: 'rabbanut', bg: '#0F766E', rim: '#99F6E4', fg: '#FFFFFF', label: 'כשר', sub: 'רבנות', size: 13 };
+}
+
+function buildSealSvg(spec) {
+  if (sealSvgCache.has(spec.key)) return sealSvgCache.get(spec.key);
+  const svg =
+    `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+    `<rect width="48" height="48" rx="12" fill="${spec.bg}"/>` +
+    `<rect x="3" y="3" width="42" height="42" rx="9.5" fill="none" stroke="${spec.rim}" stroke-width="1.3" stroke-opacity="0.72"/>` +
+    `<text x="24" y="25" text-anchor="middle" dominant-baseline="central" font-family="Frank Ruhl Libre, Georgia, serif" font-weight="700" font-size="${spec.size}" fill="${spec.fg}">${spec.label}</text>` +
+    `<text x="24" y="39" text-anchor="middle" font-family="Heebo, sans-serif" font-weight="600" font-size="7.5" fill="${spec.rim}" letter-spacing="0.3">${spec.sub}</text>` +
+    `</svg>`;
+  sealSvgCache.set(spec.key, svg);
+  return svg;
+}
+
+function kashrutSealHtml(item, variant = 'card') {
+  const cls = variant === 'lg' ? 'seal-wrap seal-lg' : variant === 'popup' ? 'popup-seal-sm' : 'seal-wrap';
+  const titleTxt = (item.kashrut_bodies || []).slice(0, 2).join(' · ') || 'כשרות מאומתת';
+  if (item.physical_certificate_url) {
+    const pip =
+      variant === 'popup'
+        ? ''
+        : '<span class="seal-cam-pip" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13.5" r="3"/></svg></span>';
+    return `<div class="${cls} seal-photo" title="${esc(titleTxt)}"><img src="${esc(item.physical_certificate_url)}" alt="" loading="lazy" />${pip}</div>`;
+  }
+  const spec = resolveAuthoritySealSpec(item);
+  return `<div class="${cls}" title="${esc(titleTxt)}">${buildSealSvg(spec)}</div>`;
 }
 
 function haversineKm(lat1, lon1, lat2, lon2) {
@@ -252,7 +364,15 @@ function switchView(viewName) {
   document.querySelectorAll('.view-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === 'view-' + viewName);
   });
-  if (viewName === 'workspace') {
+  if (viewName !== 'workspace') {
+    const adv = document.getElementById('advancedFilters');
+    const tog = document.getElementById('toggleFiltersBtn');
+    if (adv) adv.classList.remove('is-open');
+    if (tog) {
+      tog.classList.remove('is-open');
+      tog.setAttribute('aria-expanded', 'false');
+    }
+  } else {
     setTimeout(() => leafletMap && leafletMap.invalidateSize(), 60);
   }
   if (viewName === 'revocations' && !document.getElementById('revTableBody').dataset.loaded) {
@@ -611,7 +731,7 @@ function highlightSelectedRow(masterId) {
 function renderList(items, total, page, pages) {
   currentPage = page;
   totalPages = pages;
-  document.getElementById('pageInfo').textContent = `עמוד ${page} מתוך ${pages}`;
+  document.getElementById('pageInfo').textContent = `${page} / ${pages}`;
   document.getElementById('prevPageBtn').disabled = page <= 1;
   document.getElementById('nextPageBtn').disabled = page >= pages;
   document.getElementById('listCountLabel').textContent = `${Number(total).toLocaleString()} מקומות`;
@@ -619,45 +739,49 @@ function renderList(items, total, page, pages) {
   const listEl = document.getElementById('resultsList');
   if (!items.length) {
     listEl.innerHTML =
-      '<div class="empty-state-box"><p class="biz-sub">לא מצאנו עסקים שמתאימים לחיפוש הנוכחי.</p><div style="margin-top:12px;"><button type="button" class="btn-subtle" onclick="resetAllFilters()">נקה את כל המסננים</button></div></div>';
+      '<div class="empty-state-box"><p class="biz-sub">לא נמצאו עסקים מתאימים לסינון.</p><div style="margin-top:12px;"><button type="button" class="btn-subtle" onclick="resetAllFilters()">נקה מסננים</button></div></div>';
     return;
   }
 
   listEl.innerHTML = items
     .map((r) => {
-      const st = statusMeta(r.status);
       const dispName = displayBusinessName(r.name, r.city);
       const addrClean = cleanAddress(r.address);
-      const bodies = (r.kashrut_bodies || []).slice(0, 2).join(' · ');
-      const cuisineTxt = (r.cuisines || []).slice(0, 2).join(' · ');
-      const subParts = [r.city, addrClean, cuisineTxt].filter(Boolean).map(esc).join(' · ');
-      const kindLabel = certKindLabel(r.certificate_kind);
-      const kindClass = r.has_physical_photo ? 'cert-kind-text is-photo' : 'cert-kind-text';
+      const primaryBody = (r.kashrut_bodies || [])[0] || '';
+      const subParts = [r.city, addrClean].filter(Boolean).map(esc).join(' · ');
+      const gmapsUrl = googleMapsBusinessUrl(r);
+      const wazeBtn =
+        r.lat != null && r.lon != null
+          ? `<a class="logo-icon-btn" href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="ניווט ב-Waze" onclick="event.stopPropagation()">${WAZE_LOGO_SVG}</a>`
+          : '';
+      const gmapsBtn = `<a class="logo-icon-btn" href="${esc(gmapsUrl)}" target="_blank" rel="noopener" title="פתיחה ב-Google Maps" aria-label="פתיחה ב-Google Maps" onclick="event.stopPropagation()">${GMAPS_LOGO_SVG}</a>`;
+      const detailBtn = `<button type="button" class="logo-icon-btn" title="פרטי עסק ותעודה" aria-label="פרטי עסק ותעודה" onclick="event.stopPropagation(); openDetail('${esc(r.master_id)}')">${EXPAND_ICON_SVG}</button>`;
+
       let distHtml = '';
       if (userLocation && r.lat != null && r.lon != null) {
         const dKm = r.distance_km != null ? r.distance_km : haversineKm(userLocation.lat, userLocation.lon, r.lat, r.lon);
         distHtml = `<span class="biz-dist">${esc(formatDistance(dKm))}</span>`;
       }
       const selClass = r.master_id === selectedMasterId ? ' is-selected' : '';
-      const tileHtml = cuisineVisualTile(r);
-      const footMetaParts = [];
-      if (bodies) footMetaParts.push(`<span>${esc(bodies)}</span>`);
-      if (kindLabel) footMetaParts.push(`<span class="${kindClass}">${esc(kindLabel)}</span>`);
-      if (distHtml) footMetaParts.push(distHtml);
+      const sealHtml = kashrutSealHtml(r, 'card');
+      const microIcon = cuisineMicroIcon(r.cuisines);
 
       return `
         <article class="biz-row${selClass}" data-id="${esc(r.master_id)}" onclick="focusAndInspect('${esc(r.master_id)}', ${r.lat ?? 'null'}, ${r.lon ?? 'null'})" onmouseenter="setMarkerHover('${esc(r.master_id)}', true)" onmouseleave="setMarkerHover('${esc(r.master_id)}', false)">
-          ${tileHtml}
+          ${sealHtml}
           <div class="biz-content">
             <div class="biz-row-head">
               <h3 class="biz-name">${esc(dispName)}</h3>
-              <span class="biz-status ${st.cls}"><i class="status-dot" style="background:${st.dot};"></i>${st.label}</span>
+              ${statusIconHtml(r.status)}
+              ${distHtml}
             </div>
             <p class="biz-sub">${subParts}</p>
-            <div class="biz-foot">
-              <div class="biz-foot-meta">${footMetaParts.join('')}</div>
-              <button type="button" class="text-link-action" onclick="event.stopPropagation(); openDetail('${esc(r.master_id)}')">לכרטיס ←</button>
-            </div>
+            ${primaryBody || microIcon ? `<p class="biz-body-line">${microIcon}<span>${esc(primaryBody || (r.cuisines || [])[0] || '')}</span></p>` : ''}
+          </div>
+          <div class="card-logo-actions">
+            ${wazeBtn}
+            ${gmapsBtn}
+            ${detailBtn}
           </div>
         </article>
       `;
@@ -675,9 +799,9 @@ function renderMapMarkers(mapData) {
       icon: getPinIcon(item, item.master_id === selectedMasterId),
     });
     marker._kosherItem = item;
-    const st = statusMeta(item.status);
     const dispName = displayBusinessName(item.name, item.city);
     const addrClean = cleanAddress(item.address);
+    const sealHtml = kashrutSealHtml(item, 'popup');
     const thumb = item.physical_certificate_url
       ? `<img class="popup-thumb" src="${esc(item.physical_certificate_url)}" alt="צילום תעודת כשרות" />`
       : '';
@@ -686,21 +810,23 @@ function renderMapMarkers(mapData) {
     const distLine = userLocation
       ? ` · <strong>${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, item.lat, item.lon)))}</strong>`
       : '';
-    const bodiesTxt = (item.kashrut_bodies || []).slice(0, 2).join(' · ');
+    const bodiesTxt = (item.kashrut_bodies || []).slice(0, 1).join('');
 
     marker.bindPopup(`
       <div>
-        <p class="map-popup-title">${esc(dispName)}</p>
-        <p class="map-popup-addr">${esc(item.city)}${addrClean ? ' · ' + esc(addrClean) : ''}${distLine}</p>
-        <div class="map-popup-meta">
-          <span class="biz-status ${st.cls}"><i class="status-dot" style="background:${st.dot};"></i>${st.label}</span>
-          ${bodiesTxt ? `<span>· ${esc(bodiesTxt)}</span>` : ''}
+        <div class="popup-head">
+          ${sealHtml}
+          <div style="min-width:0; flex:1;">
+            <p class="map-popup-title">${esc(dispName)} ${statusIconHtml(item.status)}</p>
+            <p class="map-popup-addr">${esc(item.city)}${addrClean ? ' · ' + esc(addrClean) : ''}${distLine}</p>
+          </div>
         </div>
+        ${bodiesTxt ? `<div class="biz-body-line" style="margin-bottom:4px;">${cuisineMicroIcon(item.cuisines)}<span>${esc(bodiesTxt)}</span></div>` : ''}
         ${thumb}
         <div class="popup-links">
-          <button type="button" class="popup-primary-btn" onclick="openDetail('${esc(item.master_id)}')">לכרטיס המקום</button>
-          <a href="${wazeLink}" target="_blank" rel="noopener">Waze</a>
-          <a href="${esc(gmapsLink)}" target="_blank" rel="noopener">Google Maps</a>
+          <a class="logo-icon-btn" href="${wazeLink}" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="Waze">${WAZE_LOGO_SVG}</a>
+          <a class="logo-icon-btn" href="${esc(gmapsLink)}" target="_blank" rel="noopener" title="Google Maps" aria-label="Google Maps">${GMAPS_LOGO_SVG}</a>
+          <button type="button" class="popup-primary-btn" onclick="openDetail('${esc(item.master_id)}')">תעודה</button>
         </div>
       </div>
     `);
@@ -725,8 +851,8 @@ function renderMapMarkers(mapData) {
   if (summaryEl) {
     summaryEl.textContent =
       mapData.total_mapped < mapData.total_matched
-        ? `${mapData.total_mapped.toLocaleString()} על המפה מתוך ${mapData.total_matched.toLocaleString()} תואמים`
-        : `${mapData.total_mapped.toLocaleString()} מוצגים על המפה`;
+        ? `${mapData.total_mapped.toLocaleString()} על המפה מתוך ${mapData.total_matched.toLocaleString()}`
+        : `${mapData.total_mapped.toLocaleString()} על המפה`;
     summaryEl.title = `GPS רשמי: ${mapData.official_gps_count} · מספרי בית: ${mapData.osm_house_count} · קניונים: ${mapData.osm_poi_count || 0} · רחוב: ${mapData.osm_street_count}`;
   }
 }
@@ -798,7 +924,7 @@ function locateUser() {
   const btn = document.getElementById('locateMeBtn');
   const summaryEl = document.getElementById('liveSummary');
   if (!navigator.geolocation) {
-    if (summaryEl) summaryEl.textContent = 'הדפדפן אינו תומך באיתור מיקום.';
+    if (summaryEl) summaryEl.textContent = 'הדפדפן אינו תומך במיקום.';
     return;
   }
   btn.disabled = true;
@@ -829,7 +955,7 @@ function locateUser() {
     },
     () => {
       btn.disabled = false;
-      if (summaryEl) summaryEl.textContent = 'לא ניתנה גישה למיקום מהדפדפן.';
+      if (summaryEl) summaryEl.textContent = 'לא ניתנה הרשאת מיקום.';
     },
     { enableHighAccuracy: true, timeout: 9000 }
   );
@@ -893,6 +1019,7 @@ async function openDetail(masterId, focusOnMap = false) {
       ? ` · ${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, r.lat, r.lon)))} ממך`
       : '';
 
+  document.getElementById('modalEmblem').innerHTML = kashrutSealHtml(r, 'lg');
   document.getElementById('modalTitle').textContent = dispName || 'פרטי עסק';
   document.getElementById('modalSubtitle').textContent =
     `${r.city || ''}${addrClean ? ' · ' + addrClean : ''}${distTxt}`;
@@ -901,25 +1028,26 @@ async function openDetail(masterId, focusOnMap = false) {
   const phoneClean = (r.phone || '').trim();
   const gmapsBizUrl = googleMapsBusinessUrl(r);
 
-  const actionTiles = [];
+  const dockTiles = [];
   if (r.lat != null && r.lon != null) {
-    actionTiles.push(
-      `<a class="action-tile-btn is-primary" href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a>`
+    dockTiles.push(
+      `<a class="dock-tile" href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener"><span class="dock-icon-box dock-icon-waze">${WAZE_LOGO_SVG}</span><span>Waze</span></a>`
     );
   }
-  actionTiles.push(
-    `<a class="action-tile-btn" href="${esc(gmapsBizUrl)}" target="_blank" rel="noopener">תמונות וביקורות ב-Google</a>`
+  dockTiles.push(
+    `<a class="dock-tile" href="${esc(gmapsBizUrl)}" target="_blank" rel="noopener"><span class="dock-icon-box dock-icon-gmaps">${GMAPS_LOGO_SVG}</span><span>Google</span></a>`
   );
   if (phoneClean) {
-    actionTiles.push(
-      `<a class="action-tile-btn" href="tel:${esc(phoneClean.replace(/[^+\d]/g, ''))}">חיוג: ${esc(phoneClean)}</a>`
+    dockTiles.push(
+      `<a class="dock-tile" href="tel:${esc(phoneClean.replace(/[^+\d]/g, ''))}" title="${esc(phoneClean)}"><span class="dock-icon-box dock-icon-phone">${PHONE_ICON_SVG}</span><span>חיוג</span></a>`
     );
   }
-  if (r.lat != null && r.lon != null) {
-    actionTiles.push(
-      `<a class="action-tile-btn" href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=18/${r.lat}/${r.lon}" target="_blank" rel="noopener">מפת OSM</a>`
-    );
-  }
+  dockTiles.push(
+    `<button type="button" id="copyLinkBtn" class="dock-tile"><span id="copyLinkIcon" class="dock-icon-box">${SHARE_ICON_SVG}</span><span id="copyLinkLabel">שיתוף</span></button>`
+  );
+  dockTiles.push(
+    `<button type="button" id="openSubmitBtn" class="dock-tile"><span class="dock-icon-box dock-icon-photo">${CAMERA_PLUS_ICON_SVG}</span><span>צילום</span></button>`
+  );
 
   const photoHtml = r.physical_certificate_url
     ? `<a href="${esc(r.physical_certificate_url)}" target="_blank" rel="noopener" title="לפתיחת התעודה בגודל מלא"><img class="modal-photo" src="${esc(r.physical_certificate_url)}" alt="צילום תעודת כשרות" /></a>`
@@ -938,7 +1066,7 @@ async function openDetail(masterId, focusOnMap = false) {
       const valid = typeof s === 'object' && s.certificate_valid_until ? ` (תוקף: ${esc(s.certificate_valid_until)})` : '';
       const url =
         typeof s === 'object' && s.certificate_url
-          ? `<a href="${esc(s.certificate_url)}" target="_blank" rel="noopener">פתיחת מקור רשמי ←</a>`
+          ? `<a href="${esc(s.certificate_url)}" target="_blank" rel="noopener">למקור הרשמי ←</a>`
           : '';
       return `<li><span>${esc(label)}${valid}</span>${url}</li>`;
     })
@@ -953,7 +1081,7 @@ async function openDetail(masterId, focusOnMap = false) {
       <span class="status-pill ${st.pill}">${st.label}</span>
       ${cuisineAndTags ? `<span class="modal-cuisine-text">${esc(cuisineAndTags)}</span>` : ''}
     </div>
-    <div class="modal-action-grid">${actionTiles.join('')}</div>
+    <div class="modal-logo-dock">${dockTiles.join('')}</div>
     <div class="modal-cert-card">
       <h4 class="modal-cert-heading">תעודת כשרות ופרטי אימות</h4>
       <div class="modal-info-grid">
@@ -987,14 +1115,17 @@ async function openDetail(masterId, focusOnMap = false) {
   };
 
   const copyBtn = document.getElementById('copyLinkBtn');
-  copyBtn.textContent = 'שיתוף קישור';
+  const copyIcon = document.getElementById('copyLinkIcon');
+  const copyLabel = document.getElementById('copyLinkLabel');
   copyBtn.onclick = async () => {
     const url = window.location.origin + window.location.pathname + '#biz=' + encodeURIComponent(masterId);
     try {
       await navigator.clipboard.writeText(url);
-      copyBtn.textContent = 'הקישור הועתק!';
+      copyIcon.innerHTML = CHECK_ICON_SVG;
+      copyLabel.textContent = 'הועתק!';
       setTimeout(() => {
-        copyBtn.textContent = 'שיתוף קישור';
+        copyIcon.innerHTML = SHARE_ICON_SVG;
+        copyLabel.textContent = 'שיתוף';
       }, 2000);
     } catch {
       window.prompt('העתק קישור:', url);
@@ -1237,7 +1368,13 @@ async function runApiTest() {
 
 function scheduleFilter() {
   clearTimeout(filterTimer);
-  filterTimer = setTimeout(() => refreshWorkspace(1), 220);
+  filterTimer = setTimeout(() => {
+    const ws = document.getElementById('view-workspace');
+    if (ws && !ws.classList.contains('active')) {
+      switchView('workspace');
+    }
+    refreshWorkspace(1);
+  }, 220);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1254,6 +1391,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const advFilters = document.getElementById('advancedFilters');
 
   function setDrawerOpen(open) {
+    if (open) {
+      const ws = document.getElementById('view-workspace');
+      if (ws && !ws.classList.contains('active')) switchView('workspace');
+    }
     advFilters.classList.toggle('is-open', open);
     toggleBtn.classList.toggle('is-open', open);
     toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1267,9 +1408,32 @@ document.addEventListener('DOMContentLoaded', () => {
     closeFiltersBtn.addEventListener('click', () => setDrawerOpen(false));
   }
 
+  const layersBtn = document.getElementById('mapLayersToggle');
+  const layersPopover = document.getElementById('mapStylePopover');
+
+  function setLayersOpen(open) {
+    if (!layersBtn || !layersPopover) return;
+    layersPopover.hidden = !open;
+    layersBtn.classList.toggle('active', open);
+    layersBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (layersBtn && layersPopover) {
+    layersBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      setLayersOpen(layersPopover.hidden);
+    });
+    document.addEventListener('click', (ev) => {
+      if (!layersPopover.hidden && !layersPopover.contains(ev.target) && ev.target !== layersBtn) {
+        setLayersOpen(false);
+      }
+    });
+  }
+
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && advFilters.classList.contains('is-open')) {
-      setDrawerOpen(false);
+    if (ev.key === 'Escape') {
+      if (advFilters.classList.contains('is-open')) setDrawerOpen(false);
+      if (layersPopover && !layersPopover.hidden) setLayersOpen(false);
     }
   });
 
@@ -1303,7 +1467,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('locateMeBtn').addEventListener('click', locateUser);
   document.getElementById('mapBoundsBtn').addEventListener('click', toggleMapBoundsFilter);
   document.querySelectorAll('.map-style-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setBasemap(btn.dataset.basemap));
+    btn.addEventListener('click', () => {
+      setBasemap(btn.dataset.basemap);
+      setLayersOpen(false);
+    });
   });
 
   document.getElementById('revQ').addEventListener('input', () => {
