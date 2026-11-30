@@ -788,7 +788,7 @@ body {
   box-shadow: inset -3px 0 0 var(--accent);
 }
 
-/* Kashrut Seal Emblem / Certificate Photo Tile */
+/* Business Visual Tile / Certificate Photo Thumbnail */
 .seal-wrap {
   position: relative;
   width: 46px;
@@ -799,6 +799,7 @@ body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  border: 1px solid var(--border-subtle);
 }
 
 .seal-wrap.seal-lg {
@@ -807,10 +808,19 @@ body {
   border-radius: 14px;
 }
 
-.seal-wrap svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.tile-teal {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tile-warm {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.tile-slate {
+  background: var(--surface-alt);
+  color: var(--muted);
 }
 
 .seal-photo {
@@ -1406,7 +1416,11 @@ dialog::backdrop {
 }
 
 .dock-icon-gmaps {
-  background: #FEF2F2;
+  background: #E8F0FE;
+}
+
+.dock-icon-greviews {
+  background: #FEF9C3;
 }
 
 .dock-icon-phone {
@@ -1585,12 +1599,15 @@ dialog::backdrop {
 .popup-seal-sm {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: 9px;
   overflow: hidden;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
 }
 
-.popup-seal-sm svg,
 .popup-seal-sm img {
   width: 100%;
   height: 100%;

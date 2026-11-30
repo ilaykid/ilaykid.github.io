@@ -37,7 +37,7 @@ const WAZE_LOGO_SVG =
   '<circle cx="15.8" cy="19" r="1.4" fill="#0B1F33"/>' +
   '</svg>';
 
-const GMAPS_LOGO_SVG =
+const GMAPS_NAV_LOGO_SVG =
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
   '<path d="M12 2.5c-4.14 0-7.5 3.36-7.5 7.5 0 2.02.8 3.85 2.1 5.2L12 10l4.9-5.82A7.46 7.46 0 0 0 12 2.5Z" fill="#EA4335"/>' +
   '<path d="M16.9 4.18 12 10l5.4 4.6A7.47 7.47 0 0 0 19.5 10c0-2.34-1.07-4.43-2.6-5.82Z" fill="#4285F4"/>' +
@@ -45,6 +45,15 @@ const GMAPS_LOGO_SVG =
   '<path d="M12 2.5c-1.85 0-3.54.67-4.85 1.78L12 10l4.85-5.72A7.45 7.45 0 0 0 12 2.5Z" fill="#FBBC04" opacity="0.35"/>' +
   '<circle cx="12" cy="9.8" r="2.9" fill="#FFFFFF"/>' +
   '<circle cx="12" cy="9.8" r="1.45" fill="#1A73E8"/>' +
+  '</svg>';
+
+const GOOGLE_REVIEWS_LOGO_SVG =
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+  '<path d="M20.2 12.2c0-.64-.06-1.26-.17-1.85H11.5v3.5h4.88c-.21 1.13-.85 2.09-1.82 2.73v2.27h2.94c1.72-1.58 2.7-3.91 2.7-6.65Z" fill="#4285F4"/>' +
+  '<path d="M11.5 21c2.45 0 4.5-.81 6-2.2l-2.94-2.27c-.81.55-1.85.87-3.06.87-2.35 0-4.35-1.59-5.06-3.73H3.4v2.34A9 9 0 0 0 11.5 21Z" fill="#34A853"/>' +
+  '<path d="M6.44 13.67a5.4 5.4 0 0 1 0-3.34V7.99H3.4a9 9 0 0 0 0 8.02l3.04-2.34Z" fill="#FBBC05"/>' +
+  '<path d="M11.5 6.6c1.33 0 2.53.46 3.47 1.35l2.6-2.6A9 9 0 0 0 3.4 7.99l3.04 2.34C7.15 8.19 9.15 6.6 11.5 6.6Z" fill="#EA4335"/>' +
+  '<path d="M19.3 1.8l.95 1.92 2.12.31-1.53 1.49.36 2.11-1.9-1-1.9 1 .36-2.11-1.53-1.49 2.12-.31.95-1.92Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="0.9"/>' +
   '</svg>';
 
 const PHONE_ICON_SVG =
@@ -231,66 +240,52 @@ function cuisineMicroIcon(cuisines) {
   return `<span class="cuisine-micro-icon" title="${esc(c)}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
 }
 
-function resolveAuthoritySealSpec(item) {
-  const bodies = (item.kashrut_bodies || []).join(' ');
-  const tags = (item.kashrut_tags || []).concat(item.kashrut_levels || []).join(' ');
-  const all = `${bodies} ${tags}`;
-
-  if (all.includes('בית יוסף')) {
-    return { key: 'beityosef', bg: '#13294B', rim: '#D4AF37', fg: '#FEF3C7', label: 'ב״י', sub: 'בד״ץ', size: 15 };
-  }
-  if (all.includes('העדה החרדית')) {
-    return { key: 'eidah', bg: '#581C24', rim: '#EAB308', fg: '#FEF3C7', label: 'ע״ח', sub: 'ירושלים', size: 14 };
-  }
-  if (all.includes('חתם סופר')) {
-    return { key: 'sofer', bg: '#2E2B5F', rim: '#EAB308', fg: '#F8FAFC', label: 'ח״ס', sub: 'בד״ץ', size: 14 };
-  }
-  if (all.includes('רובין')) {
-    return { key: 'rubin', bg: '#064E3B', rim: '#D4AF37', fg: '#ECFDF5', label: 'רובין', sub: 'מהדרין', size: 11 };
-  }
-  if (all.includes('לנדא')) {
-    return { key: 'landau', bg: '#1E293B', rim: '#CBD5E1', fg: '#F8FAFC', label: 'לנדא', sub: 'ב״ב', size: 11.5 };
-  }
-  if (all.includes('מחפוד') || all.includes('יורה דעה')) {
-    return { key: 'mahfud', bg: '#6B3410', rim: '#F59E0B', fg: '#FFFBEB', label: 'י״ד', sub: 'מחפוד', size: 14 };
-  }
-  if (all.includes('צהר')) {
-    return { key: 'tzohar', bg: '#0369A1', rim: '#BAE6FD', fg: '#FFFFFF', label: 'צהר', sub: 'פיקוח', size: 12 };
-  }
-  if (all.includes('קהילות') || all.includes('בעלז') || all.includes('מחזיקי הדת') || all.includes('אגודת ישראל') || all.includes('שארית')) {
-    return { key: 'badatz', bg: '#3B2F1E', rim: '#D4AF37', fg: '#FEF3C7', label: 'בד״ץ', sub: 'מהדרין', size: 12 };
-  }
-  if (all.includes('מהדרין')) {
-    return { key: 'mehadrin', bg: '#0F766E', rim: '#FDE68A', fg: '#FFFFFF', label: 'מהד׳', sub: 'כשרות', size: 12.5 };
-  }
-  return { key: 'rabbanut', bg: '#0F766E', rim: '#99F6E4', fg: '#FFFFFF', label: 'כשר', sub: 'רבנות', size: 13 };
-}
-
-function buildSealSvg(spec) {
-  if (sealSvgCache.has(spec.key)) return sealSvgCache.get(spec.key);
-  const svg =
-    `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
-    `<rect width="48" height="48" rx="12" fill="${spec.bg}"/>` +
-    `<rect x="3" y="3" width="42" height="42" rx="9.5" fill="none" stroke="${spec.rim}" stroke-width="1.3" stroke-opacity="0.72"/>` +
-    `<text x="24" y="25" text-anchor="middle" dominant-baseline="central" font-family="Frank Ruhl Libre, Georgia, serif" font-weight="700" font-size="${spec.size}" fill="${spec.fg}">${spec.label}</text>` +
-    `<text x="24" y="39" text-anchor="middle" font-family="Heebo, sans-serif" font-weight="600" font-size="7.5" fill="${spec.rim}" letter-spacing="0.3">${spec.sub}</text>` +
-    `</svg>`;
-  sealSvgCache.set(spec.key, svg);
-  return svg;
-}
-
-function kashrutSealHtml(item, variant = 'card') {
+function businessVisualTileHtml(item, variant = 'card') {
   const cls = variant === 'lg' ? 'seal-wrap seal-lg' : variant === 'popup' ? 'popup-seal-sm' : 'seal-wrap';
-  const titleTxt = (item.kashrut_bodies || []).slice(0, 2).join(' · ') || 'כשרות מאומתת';
+  const titleTxt = (item.cuisines || [])[0] || (item.kashrut_bodies || [])[0] || 'בית אוכל כשר';
   if (item.physical_certificate_url) {
     const pip =
       variant === 'popup'
         ? ''
         : '<span class="seal-cam-pip" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13.5" r="3"/></svg></span>';
-    return `<div class="${cls} seal-photo" title="${esc(titleTxt)}"><img src="${esc(item.physical_certificate_url)}" alt="" loading="lazy" />${pip}</div>`;
+    return `<div class="${cls} seal-photo" title="צילום תעודת כשרות"><img src="${esc(item.physical_certificate_url)}" alt="" loading="lazy" />${pip}</div>`;
   }
-  const spec = resolveAuthoritySealSpec(item);
-  return `<div class="${cls}" title="${esc(titleTxt)}">${buildSealSvg(spec)}</div>`;
+  const c = ((item.cuisines || [])[0] || '').trim();
+  let tone = 'tile-teal';
+  let path = '<path d="M4 11h16v1a8 8 0 0 1-16 0v-1Z"/><path d="M8 6v3M12 5v4M16 6v3"/>';
+  if (c === 'פיצה ואיטלקי') {
+    tone = 'tile-warm';
+    path = '<path d="M12 3L3.5 18.5a15 15 0 0 0 17 0L12 3Z"/><circle cx="10.5" cy="12.5" r="1"/><circle cx="14" cy="14" r="1"/>';
+  } else if (c === 'המבורגר ובשרים') {
+    tone = 'tile-warm';
+    path = '<path d="M5 10c0-3 3-5 7-5s7 2 7 5H5Z"/><path d="M4 13.5h16"/><path d="M5 17h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/>';
+  } else if (c === 'בית קפה') {
+    tone = 'tile-warm';
+    path = '<path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"/><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 4.5v2.5M12 4.5v2.5"/>';
+  } else if (c === 'מאפייה וקונדיטוריה') {
+    tone = 'tile-warm';
+    path = '<path d="M6 16c-1.5-1.5-2-4-.5-6 1.5-2 4.5-3 6.5-3s5 1 6.5 3c1.5 2 1 4.5-.5 6H6Z"/><path d="M9.5 7.5v5.5M14.5 7.5v5.5"/>';
+  } else if (c === 'סושי ואסייתי') {
+    tone = 'tile-slate';
+    path = '<ellipse cx="12" cy="10" rx="7" ry="4"/><path d="M5 10v4c0 2.2 3.1 4 7 4s7-1.8 7-4v-4"/><circle cx="12" cy="10" r="1.5"/>';
+  } else if (c === 'גלידרייה וקינוחים') {
+    tone = 'tile-warm';
+    path = '<path d="M8 12a4 4 0 1 1 8 0"/><path d="M8.5 12L12 20.5 15.5 12H8.5Z"/>';
+  } else if (c === 'חומוס') {
+    tone = 'tile-warm';
+    path = '<path d="M4 12h16a8 8 0 0 1-16 0Z"/><circle cx="12" cy="12" r="2.2"/>';
+  } else if (c === 'שווארמה ופלאפל') {
+    tone = 'tile-warm';
+    path = '<path d="M12 3v18"/><path d="M8 7h8l-1.2 10H9.2L8 7Z"/>';
+  } else if (c === 'כריכים ושניצל') {
+    tone = 'tile-slate';
+    path = '<path d="M4 11c0-3 3.5-5 8-5s8 2 8 5H4Z"/><path d="M4 15h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/>';
+  } else if (c === 'דגים') {
+    tone = 'tile-teal';
+    path = '<path d="M4 12s3.5-5 9-5c3.5 0 6 2 7.5 5-1.5 3-4 5-7.5 5-5.5 0-9-5-9-5Z"/><circle cx="15" cy="11" r="1"/>';
+  }
+  const iconSz = variant === 'popup' ? 18 : variant === 'lg' ? 24 : 21;
+  return `<div class="${cls} ${tone}" title="${esc(titleTxt)}" aria-hidden="true"><svg width="${iconSz}" height="${iconSz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${path}</svg></div>`;
 }
 
 function haversineKm(lat1, lon1, lat2, lon2) {
@@ -308,6 +303,18 @@ function formatDistance(km) {
   if (km == null || Number.isNaN(km)) return '';
   if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} מ'`;
   return `${km.toFixed(1)} ק"מ`;
+}
+
+function googleMapsDirectionsUrl(item) {
+  if (item.lat != null && item.lon != null) {
+    const base = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}`;
+    return item.google_place_id ? `${base}&destination_place_id=${encodeURIComponent(item.google_place_id)}` : base;
+  }
+  const name = String(item.name || '').replace(/\s*[–—-]\s*/g, ' ').trim();
+  const address = cleanAddress(item.address);
+  const city = String(item.city || '').trim();
+  const query = [name, address, city].filter(Boolean).join(' ').trim();
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
 }
 
 function googleMapsBusinessUrl(item) {
@@ -749,12 +756,14 @@ function renderList(items, total, page, pages) {
       const addrClean = cleanAddress(r.address);
       const primaryBody = (r.kashrut_bodies || [])[0] || '';
       const subParts = [r.city, addrClean].filter(Boolean).map(esc).join(' · ');
-      const gmapsUrl = googleMapsBusinessUrl(r);
+      const greviewsUrl = googleMapsBusinessUrl(r);
+      const gnavUrl = googleMapsDirectionsUrl(r);
       const wazeBtn =
         r.lat != null && r.lon != null
           ? `<a class="logo-icon-btn" href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="ניווט ב-Waze" onclick="event.stopPropagation()">${WAZE_LOGO_SVG}</a>`
           : '';
-      const gmapsBtn = `<a class="logo-icon-btn" href="${esc(gmapsUrl)}" target="_blank" rel="noopener" title="פתיחה ב-Google Maps" aria-label="פתיחה ב-Google Maps" onclick="event.stopPropagation()">${GMAPS_LOGO_SVG}</a>`;
+      const gnavBtn = `<a class="logo-icon-btn" href="${esc(gnavUrl)}" target="_blank" rel="noopener" title="ניווט ב-Google Maps" aria-label="ניווט ב-Google Maps" onclick="event.stopPropagation()">${GMAPS_NAV_LOGO_SVG}</a>`;
+      const grevBtn = `<a class="logo-icon-btn" href="${esc(greviewsUrl)}" target="_blank" rel="noopener" title="ביקורות ותמונות בגוגל" aria-label="ביקורות ותמונות בגוגל" onclick="event.stopPropagation()">${GOOGLE_REVIEWS_LOGO_SVG}</a>`;
       const detailBtn = `<button type="button" class="logo-icon-btn" title="פרטי עסק ותעודה" aria-label="פרטי עסק ותעודה" onclick="event.stopPropagation(); openDetail('${esc(r.master_id)}')">${EXPAND_ICON_SVG}</button>`;
 
       let distHtml = '';
@@ -763,12 +772,12 @@ function renderList(items, total, page, pages) {
         distHtml = `<span class="biz-dist">${esc(formatDistance(dKm))}</span>`;
       }
       const selClass = r.master_id === selectedMasterId ? ' is-selected' : '';
-      const sealHtml = kashrutSealHtml(r, 'card');
+      const tileHtml = businessVisualTileHtml(r, 'card');
       const microIcon = cuisineMicroIcon(r.cuisines);
 
       return `
         <article class="biz-row${selClass}" data-id="${esc(r.master_id)}" onclick="focusAndInspect('${esc(r.master_id)}', ${r.lat ?? 'null'}, ${r.lon ?? 'null'})" onmouseenter="setMarkerHover('${esc(r.master_id)}', true)" onmouseleave="setMarkerHover('${esc(r.master_id)}', false)">
-          ${sealHtml}
+          ${tileHtml}
           <div class="biz-content">
             <div class="biz-row-head">
               <h3 class="biz-name">${esc(dispName)}</h3>
@@ -780,7 +789,8 @@ function renderList(items, total, page, pages) {
           </div>
           <div class="card-logo-actions">
             ${wazeBtn}
-            ${gmapsBtn}
+            ${gnavBtn}
+            ${grevBtn}
             ${detailBtn}
           </div>
         </article>
@@ -801,12 +811,13 @@ function renderMapMarkers(mapData) {
     marker._kosherItem = item;
     const dispName = displayBusinessName(item.name, item.city);
     const addrClean = cleanAddress(item.address);
-    const sealHtml = kashrutSealHtml(item, 'popup');
+    const tileHtml = businessVisualTileHtml(item, 'popup');
     const thumb = item.physical_certificate_url
       ? `<img class="popup-thumb" src="${esc(item.physical_certificate_url)}" alt="צילום תעודת כשרות" />`
       : '';
     const wazeLink = `https://waze.com/ul?ll=${item.lat},${item.lon}&navigate=yes`;
-    const gmapsLink = googleMapsBusinessUrl(item);
+    const gnavLink = googleMapsDirectionsUrl(item);
+    const grevLink = googleMapsBusinessUrl(item);
     const distLine = userLocation
       ? ` · <strong>${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, item.lat, item.lon)))}</strong>`
       : '';
@@ -815,7 +826,7 @@ function renderMapMarkers(mapData) {
     marker.bindPopup(`
       <div>
         <div class="popup-head">
-          ${sealHtml}
+          ${tileHtml}
           <div style="min-width:0; flex:1;">
             <p class="map-popup-title">${esc(dispName)} ${statusIconHtml(item.status)}</p>
             <p class="map-popup-addr">${esc(item.city)}${addrClean ? ' · ' + esc(addrClean) : ''}${distLine}</p>
@@ -825,7 +836,8 @@ function renderMapMarkers(mapData) {
         ${thumb}
         <div class="popup-links">
           <a class="logo-icon-btn" href="${wazeLink}" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="Waze">${WAZE_LOGO_SVG}</a>
-          <a class="logo-icon-btn" href="${esc(gmapsLink)}" target="_blank" rel="noopener" title="Google Maps" aria-label="Google Maps">${GMAPS_LOGO_SVG}</a>
+          <a class="logo-icon-btn" href="${esc(gnavLink)}" target="_blank" rel="noopener" title="ניווט ב-Google Maps" aria-label="ניווט Google Maps">${GMAPS_NAV_LOGO_SVG}</a>
+          <a class="logo-icon-btn" href="${esc(grevLink)}" target="_blank" rel="noopener" title="ביקורות ותמונות בגוגל" aria-label="ביקורות Google">${GOOGLE_REVIEWS_LOGO_SVG}</a>
           <button type="button" class="popup-primary-btn" onclick="openDetail('${esc(item.master_id)}')">תעודה</button>
         </div>
       </div>
@@ -1019,23 +1031,27 @@ async function openDetail(masterId, focusOnMap = false) {
       ? ` · ${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, r.lat, r.lon)))} ממך`
       : '';
 
-  document.getElementById('modalEmblem').innerHTML = kashrutSealHtml(r, 'lg');
+  document.getElementById('modalEmblem').innerHTML = businessVisualTileHtml(r, 'lg');
   document.getElementById('modalTitle').textContent = dispName || 'פרטי עסק';
   document.getElementById('modalSubtitle').textContent =
     `${r.city || ''}${addrClean ? ' · ' + addrClean : ''}${distTxt}`;
 
   const st = statusMeta(r.status);
   const phoneClean = (r.phone || '').trim();
+  const gmapsNavUrl = googleMapsDirectionsUrl(r);
   const gmapsBizUrl = googleMapsBusinessUrl(r);
 
   const dockTiles = [];
   if (r.lat != null && r.lon != null) {
     dockTiles.push(
-      `<a class="dock-tile" href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener"><span class="dock-icon-box dock-icon-waze">${WAZE_LOGO_SVG}</span><span>Waze</span></a>`
+      `<a class="dock-tile" href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener"><span class="dock-icon-box dock-icon-waze">${WAZE_LOGO_SVG}</span><span>ניווט Waze</span></a>`
     );
   }
   dockTiles.push(
-    `<a class="dock-tile" href="${esc(gmapsBizUrl)}" target="_blank" rel="noopener"><span class="dock-icon-box dock-icon-gmaps">${GMAPS_LOGO_SVG}</span><span>Google</span></a>`
+    `<a class="dock-tile" href="${esc(gmapsNavUrl)}" target="_blank" rel="noopener"><span class="dock-icon-box dock-icon-gmaps">${GMAPS_NAV_LOGO_SVG}</span><span>ניווט מפות</span></a>`
+  );
+  dockTiles.push(
+    `<a class="dock-tile" href="${esc(gmapsBizUrl)}" target="_blank" rel="noopener"><span class="dock-icon-box dock-icon-greviews">${GOOGLE_REVIEWS_LOGO_SVG}</span><span>ביקורות</span></a>`
   );
   if (phoneClean) {
     dockTiles.push(
