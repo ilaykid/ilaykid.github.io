@@ -201,6 +201,7 @@ async function ensureStaticData() {
       r.address || '',
       (r.kashrut_bodies || []).join(' '),
       (r.kashrut_tags || []).join(' '),
+      (r.cuisines || []).join(' '),
     ]
       .join(' ')
       .toLowerCase();
@@ -253,6 +254,7 @@ function currentFilters() {
     city: document.getElementById('citySelect').value,
     body: document.getElementById('bodySelect').value,
     tag: document.getElementById('tagSelect').value,
+    cuisine: document.getElementById('cuisineSelect').value,
     cert_kind: document.getElementById('certKindSelect').value,
     photo_only: document.getElementById('photoOnly').checked ? '1' : '0',
     exact_only: document.getElementById('exactOnly').checked ? '1' : '0',
@@ -279,6 +281,7 @@ function updateFilterUiState(f) {
   if (f.city) activeCount += 1;
   if (f.body) activeCount += 1;
   if (f.tag) activeCount += 1;
+  if (f.cuisine) activeCount += 1;
   if (f.cert_kind) activeCount += 1;
   if (f.photo_only === '1') activeCount += 1;
   if (f.exact_only === '1') activeCount += 1;
@@ -310,6 +313,7 @@ function resetAllFilters() {
   document.getElementById('citySelect').value = '';
   document.getElementById('bodySelect').value = '';
   document.getElementById('tagSelect').value = '';
+  document.getElementById('cuisineSelect').value = '';
   document.getElementById('certKindSelect').value = '';
   document.getElementById('photoOnly').checked = false;
   document.getElementById('exactOnly').checked = false;
@@ -327,6 +331,7 @@ function filterStaticList(rests, f) {
   const city = f.city.toLowerCase();
   const body = f.body.toLowerCase();
   const tag = f.tag.toLowerCase();
+  const cuisine = (f.cuisine || '').toLowerCase();
   const photoOnly = f.photo_only === '1';
   const exactOnly = f.exact_only === '1';
   const ck = f.cert_kind;
@@ -345,6 +350,7 @@ function filterStaticList(rests, f) {
     if (tag && !(r.kashrut_tags || []).concat(r.kashrut_levels || []).join(' ').toLowerCase().includes(tag)) {
       return false;
     }
+    if (cuisine && !(r.cuisines || []).some((c) => c.toLowerCase() === cuisine)) return false;
     if (photoOnly && !r.has_physical_photo) return false;
     if (exactOnly && !['official_gps', 'osm_house', 'osm_poi'].includes(r.geo_precision)) return false;
     if (ck === 'physical_photo' && !r.has_physical_photo) return false;
@@ -478,6 +484,7 @@ function renderList(items, total, page, pages) {
     .map((r) => {
       const st = statusMeta(r.status);
       const bodies = (r.kashrut_bodies || []).slice(0, 2).join(' · ');
+      const cuisineTxt = (r.cuisines || []).slice(0, 2).join(' · ');
       const kindLabel = certKindLabel(r.certificate_kind);
       const kindClass = r.has_physical_photo ? 'cert-kind-text is-photo' : 'cert-kind-text';
       const validTxt = r.certificate_valid_until ? ` · תוקף ${esc(r.certificate_valid_until)}` : '';
@@ -493,7 +500,7 @@ function renderList(items, total, page, pages) {
             <h3 class="biz-name">${esc(r.name)}</h3>
             <span class="biz-status ${st.cls}">${st.label}</span>
           </div>
-          <p class="biz-sub">${esc(r.city)}${r.address ? ' · ' + esc(r.address) : ''}${bodies ? ' · ' + esc(bodies) : ''}${validTxt}</p>
+          <p class="biz-sub">${esc(r.city)}${r.address ? ' · ' + esc(r.address) : ''}${cuisineTxt ? ' · ' + esc(cuisineTxt) : ''}${bodies ? ' · ' + esc(bodies) : ''}${validTxt}</p>
           <div class="biz-foot">
             <span class="${kindClass}">${esc(kindLabel)}</span>
             ${distHtml}
@@ -737,6 +744,7 @@ async function openDetail(masterId, focusOnMap = false) {
     ${revHtml}
     <p><strong class="${st.cls}">${st.label}</strong> · ${geoLabel(r.geo_precision)}${distTxt}</p>
     <p>${esc(r.city)}${r.address ? ' · ' + esc(r.address) : ''}${phoneHtml}</p>
+    ${(r.cuisines || []).length ? `<p>סגנון אוכל: <strong>${esc(r.cuisines.join(' · '))}</strong></p>` : ''}
     ${r.certificate_valid_until ? `<p>תוקף תעודה: <strong>${esc(r.certificate_valid_until)}</strong></p>` : ''}
     ${mapLinks}
     ${photoHtml}
@@ -947,7 +955,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  ['citySelect', 'bodySelect', 'tagSelect', 'certKindSelect', 'photoOnly', 'exactOnly', 'sortSelect'].forEach((id) => {
+  ['citySelect', 'bodySelect', 'tagSelect', 'cuisineSelect', 'certKindSelect', 'photoOnly', 'exactOnly', 'sortSelect'].forEach((id) => {
     document.getElementById(id).addEventListener('change', () => refreshWorkspace(1));
   });
 
