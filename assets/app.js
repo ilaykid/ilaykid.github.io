@@ -87,27 +87,98 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+function escapeRegExp(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function displayBusinessName(name, city) {
+  let out = String(name || '').replace(/\s+/g, ' ').trim();
+  const c = String(city || '').trim();
+  if (out && c) {
+    const cityVariants = [c, c.replace(/-/g, ' ')];
+    for (const cv of cityVariants) {
+      if (!cv || out.length <= cv.length + 3) continue;
+      const re = new RegExp(`\\s*[–—\\-,]\\s*${escapeRegExp(cv)}\\s*$`);
+      if (re.test(out)) {
+        out = out.replace(re, '').trim();
+        break;
+      }
+    }
+  }
+  return out || String(name || '').trim();
+}
+
+function cleanAddress(addr) {
+  let out = String(addr || '').replace(/\s+/g, ' ').trim();
+  out = out.replace(/[\s/,\-.]+$/g, '').replace(/^[\s/,\-.]+/g, '').trim();
+  return out;
+}
+
 function statusMeta(st) {
-  if (st === 'active') return { label: 'תעודה בתוקף', cls: 'st-active', pill: 'sp-ok' };
-  if (st === 'expired') return { label: 'פג תוקף', cls: 'st-expired', pill: 'sp-warn' };
-  if (st === 'revoked') return { label: 'בוטלה', cls: 'st-revoked', pill: 'sp-danger' };
-  return { label: 'לא צוין תוקף', cls: 'st-unknown', pill: 'sp-neutral' };
+  if (st === 'active') return { label: 'כשר בתוקף', cls: 'st-active', pill: 'sp-ok', dot: '#0F766E' };
+  if (st === 'expired') return { label: 'פג תוקף', cls: 'st-expired', pill: 'sp-warn', dot: '#B45309' };
+  if (st === 'revoked') return { label: 'כשרות הוסרה', cls: 'st-revoked', pill: 'sp-danger', dot: '#991B1B' };
+  return { label: 'מאומת ללא תאריך', cls: 'st-unknown', pill: 'sp-neutral', dot: '#64748B' };
 }
 
 function certKindLabel(kind) {
-  if (kind === 'physical_photo') return 'צילום תעודה פיזית';
-  if (kind === 'official_pdf') return 'קובץ PDF רשמי';
-  if (kind === 'digital_cert') return 'תעודה דיגיטלית רשמית';
-  if (kind === 'listing_page') return 'קישור לרשות המנפיקה';
+  if (kind === 'physical_photo') return 'תעודה מצולמת';
+  if (kind === 'official_pdf') return 'תעודת PDF רשמית';
+  if (kind === 'digital_cert') return 'תעודה דיגיטלית';
+  if (kind === 'listing_page') return 'מאומת מול הרשות';
   return '';
 }
 
 function geoLabel(prec) {
-  if (prec === 'official_gps') return 'GPS רשמי מהרשות';
-  if (prec === 'osm_house') return 'מיקום מדויק (מספר בית)';
-  if (prec === 'osm_poi') return 'מיקום מאומת (קניון או מתחם)';
-  if (prec === 'osm_street') return 'מיקום על הרחוב';
-  return 'ללא מיקום מפה';
+  if (prec === 'official_gps') return 'מיקום רשמי מאומת';
+  if (prec === 'osm_house') return 'מיקום מדויק';
+  if (prec === 'osm_poi') return 'קניון או מתחם';
+  if (prec === 'osm_street') return 'ברמת רחוב';
+  return 'כתובת בלבד';
+}
+
+function cuisineVisualTile(item) {
+  if (item.physical_certificate_url) {
+    return `<div class="biz-tile biz-tile-photo" title="צילום תעודה רשמית"><img src="${esc(item.physical_certificate_url)}" alt="" loading="lazy" /></div>`;
+  }
+  const c = ((item.cuisines || [])[0] || '').trim();
+  let tone = 'biz-tile-teal';
+  let svg =
+    '<path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3Z"></path><path d="M9.5 12.2l1.8 1.8 3.6-3.8"></path>';
+
+  if (c === 'פיצה ואיטלקי') {
+    tone = 'biz-tile-warm';
+    svg = '<path d="M12 3L3.5 18.5a15 15 0 0 0 17 0L12 3Z"></path><circle cx="10.5" cy="12.5" r="1"></circle><circle cx="14" cy="14" r="1"></circle>';
+  } else if (c === 'המבורגר ובשרים') {
+    tone = 'biz-tile-warm';
+    svg = '<path d="M5 10c0-3 3-5 7-5s7 2 7 5H5Z"></path><path d="M4 13.5h16"></path><path d="M5 17h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"></path>';
+  } else if (c === 'בית קפה') {
+    tone = 'biz-tile-warm';
+    svg = '<path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"></path><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"></path><path d="M8 4.5v2.5M12 4.5v2.5"></path>';
+  } else if (c === 'מאפייה וקונדיטוריה') {
+    tone = 'biz-tile-warm';
+    svg = '<path d="M6 16c-1.5-1.5-2-4-.5-6 1.5-2 4.5-3 6.5-3s5 1 6.5 3c1.5 2 1 4.5-.5 6H6Z"></path><path d="M9.5 7.5v5.5M14.5 7.5v5.5"></path>';
+  } else if (c === 'סושי ואסייתי') {
+    tone = 'biz-tile-slate';
+    svg = '<ellipse cx="12" cy="10" rx="7" ry="4"></ellipse><path d="M5 10v4c0 2.2 3.1 4 7 4s7-1.8 7-4v-4"></path><circle cx="12" cy="10" r="1.5"></circle>';
+  } else if (c === 'גלידרייה וקינוחים') {
+    tone = 'biz-tile-warm';
+    svg = '<path d="M8 12a4 4 0 1 1 8 0"></path><path d="M8.5 12L12 20.5 15.5 12H8.5Z"></path>';
+  } else if (c === 'חומוס') {
+    tone = 'biz-tile-warm';
+    svg = '<path d="M4 12h16a8 8 0 0 1-16 0Z"></path><circle cx="12" cy="12" r="2.2"></circle>';
+  } else if (c === 'שווארמה ופלאפל') {
+    tone = 'biz-tile-warm';
+    svg = '<path d="M12 3v18"></path><path d="M8 7h8l-1.2 10H9.2L8 7Z"></path>';
+  } else if (c === 'כריכים ושניצל') {
+    tone = 'biz-tile-slate';
+    svg = '<path d="M4 11c0-3 3.5-5 8-5s8 2 8 5H4Z"></path><path d="M4 15h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path>';
+  } else if (c === 'דגים') {
+    tone = 'biz-tile-teal';
+    svg = '<path d="M4 12s3.5-5 9-5c3.5 0 6 2 7.5 5-1.5 3-4 5-7.5 5-5.5 0-9-5-9-5Z"></path><circle cx="15" cy="11" r="1"></circle>';
+  }
+
+  return `<div class="biz-tile ${tone}" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div>`;
 }
 
 function haversineKm(lat1, lon1, lat2, lon2) {
@@ -129,7 +200,7 @@ function formatDistance(km) {
 
 function googleMapsBusinessUrl(item) {
   const name = String(item.name || '').replace(/\s*[–—-]\s*/g, ' ').trim();
-  const address = String(item.address || '').trim();
+  const address = cleanAddress(item.address);
   const city = String(item.city || '').trim();
   const parts = [];
   if (name) parts.push(name);
@@ -356,19 +427,25 @@ function updateFilterUiState(f) {
   badge.textContent = String(activeCount);
   badge.hidden = activeCount === 0;
 
+  const toggleBtn = document.getElementById('toggleFiltersBtn');
+  if (toggleBtn) toggleBtn.classList.toggle('has-active', activeCount > 0);
+
   document.getElementById('clearQBtn').hidden = !f.q;
   document.getElementById('clearFiltersBtn').hidden =
     !f.q && activeCount === 0 && !filterByMapBounds;
 
   document.querySelectorAll('.quick-chip').forEach((chip) => {
-    const key = chip.dataset.quick;
+    const type = chip.dataset.quickType;
+    const val = chip.dataset.quickVal || '';
     let isActive = false;
-    if (key === 'all') {
-      isActive = !f.tag && f.photo_only !== '1';
-    } else if (key === 'photo') {
+    if (type === 'all') {
+      isActive = !f.tag && !f.cuisine && f.photo_only !== '1';
+    } else if (type === 'photo') {
       isActive = f.photo_only === '1';
-    } else {
-      isActive = f.tag === key;
+    } else if (type === 'cuisine') {
+      isActive = f.cuisine === val;
+    } else if (type === 'tag') {
+      isActive = f.tag === val;
     }
     chip.classList.toggle('active', isActive);
   });
@@ -537,40 +614,50 @@ function renderList(items, total, page, pages) {
   document.getElementById('pageInfo').textContent = `עמוד ${page} מתוך ${pages}`;
   document.getElementById('prevPageBtn').disabled = page <= 1;
   document.getElementById('nextPageBtn').disabled = page >= pages;
-  document.getElementById('listCountLabel').textContent = `${Number(total).toLocaleString()} תוצאות`;
+  document.getElementById('listCountLabel').textContent = `${Number(total).toLocaleString()} מקומות`;
 
   const listEl = document.getElementById('resultsList');
   if (!items.length) {
     listEl.innerHTML =
-      '<div class="empty-state-box"><p class="biz-sub">לא נמצאו עסקים מתאימים לסינון הנוכחי.</p><div style="margin-top:12px;"><button type="button" class="btn-subtle" onclick="resetAllFilters()">איפוס כל המסננים</button></div></div>';
+      '<div class="empty-state-box"><p class="biz-sub">לא מצאנו עסקים שמתאימים לחיפוש הנוכחי.</p><div style="margin-top:12px;"><button type="button" class="btn-subtle" onclick="resetAllFilters()">נקה את כל המסננים</button></div></div>';
     return;
   }
 
   listEl.innerHTML = items
     .map((r) => {
       const st = statusMeta(r.status);
+      const dispName = displayBusinessName(r.name, r.city);
+      const addrClean = cleanAddress(r.address);
       const bodies = (r.kashrut_bodies || []).slice(0, 2).join(' · ');
       const cuisineTxt = (r.cuisines || []).slice(0, 2).join(' · ');
+      const subParts = [r.city, addrClean, cuisineTxt].filter(Boolean).map(esc).join(' · ');
       const kindLabel = certKindLabel(r.certificate_kind);
       const kindClass = r.has_physical_photo ? 'cert-kind-text is-photo' : 'cert-kind-text';
-      const validTxt = r.certificate_valid_until ? ` · תוקף ${esc(r.certificate_valid_until)}` : '';
       let distHtml = '';
       if (userLocation && r.lat != null && r.lon != null) {
         const dKm = r.distance_km != null ? r.distance_km : haversineKm(userLocation.lat, userLocation.lon, r.lat, r.lon);
         distHtml = `<span class="biz-dist">${esc(formatDistance(dKm))}</span>`;
       }
       const selClass = r.master_id === selectedMasterId ? ' is-selected' : '';
+      const tileHtml = cuisineVisualTile(r);
+      const footMetaParts = [];
+      if (bodies) footMetaParts.push(`<span>${esc(bodies)}</span>`);
+      if (kindLabel) footMetaParts.push(`<span class="${kindClass}">${esc(kindLabel)}</span>`);
+      if (distHtml) footMetaParts.push(distHtml);
+
       return `
         <article class="biz-row${selClass}" data-id="${esc(r.master_id)}" onclick="focusAndInspect('${esc(r.master_id)}', ${r.lat ?? 'null'}, ${r.lon ?? 'null'})" onmouseenter="setMarkerHover('${esc(r.master_id)}', true)" onmouseleave="setMarkerHover('${esc(r.master_id)}', false)">
-          <div class="biz-row-head">
-            <h3 class="biz-name">${esc(r.name)}</h3>
-            <span class="biz-status ${st.cls}">${st.label}</span>
-          </div>
-          <p class="biz-sub">${esc(r.city)}${r.address ? ' · ' + esc(r.address) : ''}${cuisineTxt ? ' · ' + esc(cuisineTxt) : ''}${bodies ? ' · ' + esc(bodies) : ''}${validTxt}</p>
-          <div class="biz-foot">
-            <span class="${kindClass}">${esc(kindLabel)}</span>
-            ${distHtml}
-            <button type="button" class="text-link-action" onclick="event.stopPropagation(); openDetail('${esc(r.master_id)}')">פרטים ותעודה</button>
+          ${tileHtml}
+          <div class="biz-content">
+            <div class="biz-row-head">
+              <h3 class="biz-name">${esc(dispName)}</h3>
+              <span class="biz-status ${st.cls}"><i class="status-dot" style="background:${st.dot};"></i>${st.label}</span>
+            </div>
+            <p class="biz-sub">${subParts}</p>
+            <div class="biz-foot">
+              <div class="biz-foot-meta">${footMetaParts.join('')}</div>
+              <button type="button" class="text-link-action" onclick="event.stopPropagation(); openDetail('${esc(r.master_id)}')">לכרטיס ←</button>
+            </div>
           </div>
         </article>
       `;
@@ -589,31 +676,31 @@ function renderMapMarkers(mapData) {
     });
     marker._kosherItem = item;
     const st = statusMeta(item.status);
+    const dispName = displayBusinessName(item.name, item.city);
+    const addrClean = cleanAddress(item.address);
     const thumb = item.physical_certificate_url
       ? `<img class="popup-thumb" src="${esc(item.physical_certificate_url)}" alt="צילום תעודת כשרות" />`
-      : '';
-    const certLink = item.certificate_url
-      ? `<a href="${esc(item.certificate_url)}" target="_blank" rel="noopener">פתיחת תעודה רשמית</a>`
       : '';
     const wazeLink = `https://waze.com/ul?ll=${item.lat},${item.lon}&navigate=yes`;
     const gmapsLink = googleMapsBusinessUrl(item);
     const distLine = userLocation
       ? ` · <strong>${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, item.lat, item.lon)))}</strong>`
       : '';
+    const bodiesTxt = (item.kashrut_bodies || []).slice(0, 2).join(' · ');
 
     marker.bindPopup(`
       <div>
-        <strong>${esc(item.name)}</strong><br />
-        <span>${esc(item.city)}${item.address ? ' · ' + esc(item.address) : ''}</span><br />
-        <span>${esc((item.kashrut_bodies || []).join(' · '))}</span><br />
-        <strong class="${st.cls}">${st.label}</strong> · <span>${geoLabel(item.geo_precision)}</span>${distLine}
-        ${item.certificate_valid_until ? `<br /><span>תוקף: ${esc(item.certificate_valid_until)}</span>` : ''}
+        <p class="map-popup-title">${esc(dispName)}</p>
+        <p class="map-popup-addr">${esc(item.city)}${addrClean ? ' · ' + esc(addrClean) : ''}${distLine}</p>
+        <div class="map-popup-meta">
+          <span class="biz-status ${st.cls}"><i class="status-dot" style="background:${st.dot};"></i>${st.label}</span>
+          ${bodiesTxt ? `<span>· ${esc(bodiesTxt)}</span>` : ''}
+        </div>
         ${thumb}
         <div class="popup-links">
-          <button type="button" class="text-link-action" onclick="openDetail('${esc(item.master_id)}')">פרטים ותעודה</button>
-          ${certLink}
+          <button type="button" class="popup-primary-btn" onclick="openDetail('${esc(item.master_id)}')">לכרטיס המקום</button>
           <a href="${wazeLink}" target="_blank" rel="noopener">Waze</a>
-          <a href="${esc(gmapsLink)}" target="_blank" rel="noopener">כרטיס ב-Google Maps</a>
+          <a href="${esc(gmapsLink)}" target="_blank" rel="noopener">Google Maps</a>
         </div>
       </div>
     `);
@@ -634,8 +721,14 @@ function renderMapMarkers(mapData) {
   }
   suppressAutoFit = false;
 
-  document.getElementById('liveSummary').textContent =
-    `${mapData.total_matched.toLocaleString()} תואמים בסינון · ${mapData.total_mapped.toLocaleString()} על המפה (${mapData.official_gps_count} GPS רשמי · ${mapData.osm_house_count} מספרי בית · ${mapData.osm_poi_count || 0} קניונים · ${mapData.osm_street_count} רחוב)`;
+  const summaryEl = document.getElementById('liveSummary');
+  if (summaryEl) {
+    summaryEl.textContent =
+      mapData.total_mapped < mapData.total_matched
+        ? `${mapData.total_mapped.toLocaleString()} על המפה מתוך ${mapData.total_matched.toLocaleString()} תואמים`
+        : `${mapData.total_mapped.toLocaleString()} מוצגים על המפה`;
+    summaryEl.title = `GPS רשמי: ${mapData.official_gps_count} · מספרי בית: ${mapData.osm_house_count} · קניונים: ${mapData.osm_poi_count || 0} · רחוב: ${mapData.osm_street_count}`;
+  }
 }
 
 async function refreshWorkspace(page = 1) {
@@ -703,8 +796,9 @@ function focusAndInspect(masterId, lat, lon) {
 
 function locateUser() {
   const btn = document.getElementById('locateMeBtn');
+  const summaryEl = document.getElementById('liveSummary');
   if (!navigator.geolocation) {
-    document.getElementById('liveSummary').textContent = 'הדפדפן אינו תומך באיתור מיקום GPS.';
+    if (summaryEl) summaryEl.textContent = 'הדפדפן אינו תומך באיתור מיקום.';
     return;
   }
   btn.disabled = true;
@@ -735,7 +829,7 @@ function locateUser() {
     },
     () => {
       btn.disabled = false;
-      document.getElementById('liveSummary').textContent = 'לא ניתנה הרשאת מיקום מהדפדפן.';
+      if (summaryEl) summaryEl.textContent = 'לא ניתנה גישה למיקום מהדפדפן.';
     },
     { enableHighAccuracy: true, timeout: 9000 }
   );
@@ -771,50 +865,7 @@ async function openDetail(masterId, focusOnMap = false) {
     leafletMap.setView([r.lat, r.lon], 16);
   }
 
-  const revs = await ensureRevocationsList().catch(() => []);
-  const revMatch = findPotentialRevocation(r, revs);
-  const revHtml = revMatch
-    ? `<div class="revocation-alert"><strong>לתשומת לבך:</strong> נמצא רישום תואם ברשימת הסרות הכשרות של הרבנות הראשית (${esc(revMatch.name)}${revMatch.city ? ', ' + esc(revMatch.city) : ''}). מומלץ לאמת את התעודה במקום.</div>`
-    : '';
-
-  document.getElementById('modalTitle').textContent = r.name || 'פרטי עסק';
-  const st = statusMeta(r.status);
-  const phoneClean = (r.phone || '').trim();
-  const phoneHtml = phoneClean
-    ? ` · טלפון <a href="tel:${esc(phoneClean.replace(/[^+\d]/g, ''))}">${esc(phoneClean)}</a>`
-    : '';
-  const distTxt =
-    userLocation && r.lat != null && r.lon != null
-      ? ` · מרחק ממך: <strong>${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, r.lat, r.lon)))}</strong>`
-      : '';
-
-  const photoHtml = r.physical_certificate_url
-    ? `<div><strong>צילום תעודת כשרות רשמית</strong><br /><a href="${esc(r.physical_certificate_url)}" target="_blank" rel="noopener"><img class="modal-photo" src="${esc(r.physical_certificate_url)}" alt="צילום תעודת כשרות" /></a></div>`
-    : '';
-  const sourcesList = (r.sources || [])
-    .map((s) => {
-      const label = typeof s === 'string' ? s : s.kashrut_body || s.source || '';
-      const valid = typeof s === 'object' && s.certificate_valid_until ? ` · תוקף ${esc(s.certificate_valid_until)}` : '';
-      const url = typeof s === 'object' && s.certificate_url
-        ? ` · <a href="${esc(s.certificate_url)}" target="_blank" rel="noopener">תעודה באתר הרשמי</a>`
-        : '';
-      return `<li>${esc(label)}${valid}${url}</li>`;
-    })
-    .join('');
-
-  const gmapsBizUrl = googleMapsBusinessUrl(r);
-  const linkItems = [
-    `<a href="${esc(gmapsBizUrl)}" target="_blank" rel="noopener">כרטיס ותמונות ב-Google Maps</a>`,
-  ];
-  if (r.lat != null && r.lon != null) {
-    linkItems.unshift(`<a href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a>`);
-    linkItems.push(`<a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=18/${r.lat}/${r.lon}" target="_blank" rel="noopener">OpenStreetMap</a>`);
-  }
-  const mapLinks = `<div class="popup-links">${linkItems.join('')}</div>`;
-
-  if (r.opening_hours) {
-    // keep owner-provided hours
-  } else if (!IS_STATIC) {
+  if (!r.opening_hours && !IS_STATIC) {
     const overlays = await fetchApprovedCommunityOverlays();
     const ov = overlays.get(masterId);
     if (ov) {
@@ -829,16 +880,93 @@ async function openDetail(masterId, focusOnMap = false) {
   }
   activeModalRestaurant = r;
 
-  document.getElementById('modalBody').innerHTML = `
+  const revs = await ensureRevocationsList().catch(() => []);
+  const revMatch = findPotentialRevocation(r, revs);
+  const revHtml = revMatch
+    ? `<div class="revocation-alert"><strong>לתשומת לבך:</strong> נמצא רישום תואם ברשימת האזהרות של הרבנות הראשית (${esc(revMatch.name)}${revMatch.city ? ', ' + esc(revMatch.city) : ''}). מומלץ לוודא את תוקף התעודה במקום.</div>`
+    : '';
+
+  const dispName = displayBusinessName(r.name, r.city);
+  const addrClean = cleanAddress(r.address);
+  const distTxt =
+    userLocation && r.lat != null && r.lon != null
+      ? ` · ${esc(formatDistance(haversineKm(userLocation.lat, userLocation.lon, r.lat, r.lon)))} ממך`
+      : '';
+
+  document.getElementById('modalTitle').textContent = dispName || 'פרטי עסק';
+  document.getElementById('modalSubtitle').textContent =
+    `${r.city || ''}${addrClean ? ' · ' + addrClean : ''}${distTxt}`;
+
+  const st = statusMeta(r.status);
+  const phoneClean = (r.phone || '').trim();
+  const gmapsBizUrl = googleMapsBusinessUrl(r);
+
+  const actionTiles = [];
+  if (r.lat != null && r.lon != null) {
+    actionTiles.push(
+      `<a class="action-tile-btn is-primary" href="https://waze.com/ul?ll=${r.lat},${r.lon}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a>`
+    );
+  }
+  actionTiles.push(
+    `<a class="action-tile-btn" href="${esc(gmapsBizUrl)}" target="_blank" rel="noopener">תמונות וביקורות ב-Google</a>`
+  );
+  if (phoneClean) {
+    actionTiles.push(
+      `<a class="action-tile-btn" href="tel:${esc(phoneClean.replace(/[^+\d]/g, ''))}">חיוג: ${esc(phoneClean)}</a>`
+    );
+  }
+  if (r.lat != null && r.lon != null) {
+    actionTiles.push(
+      `<a class="action-tile-btn" href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=18/${r.lat}/${r.lon}" target="_blank" rel="noopener">מפת OSM</a>`
+    );
+  }
+
+  const photoHtml = r.physical_certificate_url
+    ? `<a href="${esc(r.physical_certificate_url)}" target="_blank" rel="noopener" title="לפתיחת התעודה בגודל מלא"><img class="modal-photo" src="${esc(r.physical_certificate_url)}" alt="צילום תעודת כשרות" /></a>`
+    : '';
+
+  const infoItems = [
+    { label: 'גוף כשרות', val: (r.kashrut_bodies || []).join(' · ') || 'הרבנות המקומית' },
+    { label: 'תוקף תעודה', val: r.certificate_valid_until || 'לא צוין במאגר' },
+    { label: 'אימות כתובת', val: geoLabel(r.geo_precision) },
+    { label: 'שעות פתיחה', val: r.opening_hours || 'טרם דווחו שעות' },
+  ];
+
+  const sourcesList = (r.sources || [])
+    .map((s) => {
+      const label = typeof s === 'string' ? s : s.kashrut_body || s.source || 'רשות מוסמכת';
+      const valid = typeof s === 'object' && s.certificate_valid_until ? ` (תוקף: ${esc(s.certificate_valid_until)})` : '';
+      const url =
+        typeof s === 'object' && s.certificate_url
+          ? `<a href="${esc(s.certificate_url)}" target="_blank" rel="noopener">פתיחת מקור רשמי ←</a>`
+          : '';
+      return `<li><span>${esc(label)}${valid}</span>${url}</li>`;
+    })
+    .join('');
+
+  const hebrewTags = (r.kashrut_tags || []).filter((t) => /[\u0590-\u05FF]/.test(String(t || '')));
+  const cuisineAndTags = Array.from(new Set([].concat(r.cuisines || [], hebrewTags).filter(Boolean))).join(' · ');
+
+  document.getElementById('modalContent').innerHTML = `
     ${revHtml}
-    <p><strong class="${st.cls}">${st.label}</strong> · ${geoLabel(r.geo_precision)}${distTxt}</p>
-    <p>${esc(r.city)}${r.address ? ' · ' + esc(r.address) : ''}${phoneHtml}</p>
-    ${(r.cuisines || []).length ? `<p>סגנון אוכל: <strong>${esc(r.cuisines.join(' · '))}</strong></p>` : ''}
-    ${r.opening_hours ? `<p>שעות פתיחה (עדכון קהילה): <strong>${esc(r.opening_hours)}</strong></p>` : ''}
-    ${r.certificate_valid_until ? `<p>תוקף תעודה: <strong>${esc(r.certificate_valid_until)}</strong></p>` : ''}
-    ${mapLinks}
-    ${photoHtml}
-    ${sourcesList ? `<p><strong>מקורות מאמתים</strong></p><ul>${sourcesList}</ul>` : ''}
+    <div class="modal-status-row">
+      <span class="status-pill ${st.pill}">${st.label}</span>
+      ${cuisineAndTags ? `<span class="modal-cuisine-text">${esc(cuisineAndTags)}</span>` : ''}
+    </div>
+    <div class="modal-action-grid">${actionTiles.join('')}</div>
+    <div class="modal-cert-card">
+      <h4 class="modal-cert-heading">תעודת כשרות ופרטי אימות</h4>
+      <div class="modal-info-grid">
+        ${infoItems
+          .map(
+            (it) =>
+              `<div class="modal-info-item"><span class="modal-info-label">${esc(it.label)}</span><span class="modal-info-val">${esc(it.val)}</span></div>`
+          )
+          .join('')}
+      </div>
+      ${photoHtml}
+      ${sourcesList ? `<ul class="modal-sources-list">${sourcesList}</ul>` : ''}
+    </div>
   `;
 
   const subBox = document.getElementById('communitySubmitBox');
@@ -855,17 +983,18 @@ async function openDetail(masterId, focusOnMap = false) {
   subFeedback.classList.remove('visible');
   subBtn.onclick = () => {
     subBox.hidden = !subBox.hidden;
+    if (!subBox.hidden) subBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   const copyBtn = document.getElementById('copyLinkBtn');
-  copyBtn.textContent = 'העתק קישור לעסק';
+  copyBtn.textContent = 'שיתוף קישור';
   copyBtn.onclick = async () => {
     const url = window.location.origin + window.location.pathname + '#biz=' + encodeURIComponent(masterId);
     try {
       await navigator.clipboard.writeText(url);
       copyBtn.textContent = 'הקישור הועתק!';
       setTimeout(() => {
-        copyBtn.textContent = 'העתק קישור לעסק';
+        copyBtn.textContent = 'שיתוף קישור';
       }, 2000);
     } catch {
       window.prompt('העתק קישור:', url);
@@ -906,28 +1035,29 @@ async function loadRevocations() {
     items = data.items;
   }
 
-  document.getElementById('revSummary').textContent = `מוצגות ${items.length} מתוך ${total} התרעות רשמיות`;
+  document.getElementById('revSummary').textContent = `מוצגות ${items.length} מתוך ${total} אזהרות רשמיות`;
   const tbody = document.getElementById('revTableBody');
   tbody.dataset.loaded = '1';
   tbody.innerHTML = items
-    .map(
-      (r) => `
+    .map((r) => {
+      const st = statusMeta(r.status || 'revoked');
+      return `
       <tr>
         <td><strong>${esc(r.name)}</strong></td>
-        <td>${esc(r.city)}${r.address ? ' · ' + esc(r.address) : ''}</td>
+        <td>${esc(r.city)}${r.address ? ' · ' + esc(cleanAddress(r.address)) : ''}</td>
         <td>${esc(r.kashrut_body)}</td>
-        <td><span class="status-pill sp-danger">${esc(r.status)}</span></td>
-        <td>${r.certificate_url ? `<a href="${esc(r.certificate_url)}" target="_blank" rel="noopener">הודעה רשמית</a>` : 'לא זמין'}</td>
+        <td><span class="status-pill ${st.pill}">${esc(st.label)}</span></td>
+        <td>${r.certificate_url ? `<a href="${esc(r.certificate_url)}" target="_blank" rel="noopener">פתיחת הודעה ←</a>` : 'לא זמין'}</td>
       </tr>
-    `
-    )
+    `;
+    })
     .join('');
 }
 
 const COUNCIL_STATUS = {
-  complete_active: '<span class="status-pill sp-ok">פעיל מלא</span>',
-  partial: '<span class="status-pill sp-warn">פג תוקף בלבד / חלקי</span>',
-  unavailable: '<span class="status-pill sp-danger">ללא נתונים במאגר</span>',
+  complete_active: '<span class="status-pill sp-ok">פעילה ומעודכנת</span>',
+  partial: '<span class="status-pill sp-warn">חלקית / פג תוקף</span>',
+  unavailable: '<span class="status-pill sp-danger">ללא נתונים</span>',
   duplicate_of_19: '<span class="status-pill sp-neutral">רשומה כפולה</span>',
 };
 
@@ -1007,7 +1137,7 @@ async function submitCommunityUpdate(event) {
   const feedback = document.getElementById('communitySubmitFeedback');
   const btn = document.getElementById('subSubmitBtn');
   if (!KOSHER_API_BASE) {
-    feedback.textContent = 'שרת הדיווחים אינו מוגדר בסביבה זו.';
+    feedback.textContent = 'שרת הדיווחים אינו זמין בסביבה זו.';
     feedback.classList.add('visible');
     return;
   }
@@ -1037,7 +1167,7 @@ async function submitCommunityUpdate(event) {
       body: JSON.stringify(payload),
     });
     const data = await res.json();
-    feedback.textContent = data.message || 'הדיווח נשמר וממתין לאישור.';
+    feedback.textContent = data.message || 'תודה! הדיווח נקלט וממתין לאימות.';
     if (res.ok) {
       event.target.reset();
       document.getElementById('subPhotoPreview').hidden = true;
@@ -1070,7 +1200,7 @@ async function submitKeyRequest(event) {
       body: JSON.stringify(payload),
     });
     const data = await res.json();
-    box.textContent = data.message || 'הבקשה נשמרה.';
+    box.textContent = data.message || 'הבקשה נשמרה ותיענה בהקדם.';
     box.classList.add('visible');
     if (res.ok) event.target.reset();
   } catch {
@@ -1078,7 +1208,7 @@ async function submitKeyRequest(event) {
     const body = encodeURIComponent(
       `שלום עילי,\n\nשם: ${payload.name}\nדוא"ל: ${payload.email}\nפרויקט/ארגון: ${payload.organization}\nקישור: ${payload.project_url}\nהיקף שימוש: ${payload.volume}\nתיאור: ${payload.use_case}\n`
     );
-    box.innerHTML = `שליחה ישירה למייל: <a href="mailto:ilaykid@gmail.com?subject=${subject}&body=${body}">לחץ כאן לפתיחת מייל אל ilaykid@gmail.com</a>.`;
+    box.innerHTML = `שליחה ישירה במייל: <a href="mailto:ilaykid@gmail.com?subject=${subject}&body=${body}">לחץ כאן לשליחת מייל אל ilaykid@gmail.com</a>.`;
     box.classList.add('visible');
   }
 }
@@ -1120,25 +1250,47 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('clearFiltersBtn').addEventListener('click', resetAllFilters);
 
   const toggleBtn = document.getElementById('toggleFiltersBtn');
+  const closeFiltersBtn = document.getElementById('closeFiltersBtn');
   const advFilters = document.getElementById('advancedFilters');
+
+  function setDrawerOpen(open) {
+    advFilters.classList.toggle('is-open', open);
+    toggleBtn.classList.toggle('is-open', open);
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   toggleBtn.addEventListener('click', () => {
-    const isOpen = advFilters.classList.toggle('is-open');
-    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    setDrawerOpen(!advFilters.classList.contains('is-open'));
+  });
+
+  if (closeFiltersBtn) {
+    closeFiltersBtn.addEventListener('click', () => setDrawerOpen(false));
+  }
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && advFilters.classList.contains('is-open')) {
+      setDrawerOpen(false);
+    }
   });
 
   document.querySelectorAll('.quick-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
-      const key = chip.dataset.quick;
-      if (key === 'all') {
-        document.getElementById('tagSelect').value = '';
-        document.getElementById('photoOnly').checked = false;
-      } else if (key === 'photo') {
-        document.getElementById('tagSelect').value = '';
-        document.getElementById('photoOnly').checked = !document.getElementById('photoOnly').checked;
-      } else {
-        document.getElementById('photoOnly').checked = false;
-        const tagEl = document.getElementById('tagSelect');
-        tagEl.value = tagEl.value === key ? '' : key;
+      const type = chip.dataset.quickType;
+      const val = chip.dataset.quickVal || '';
+      const tagEl = document.getElementById('tagSelect');
+      const cuisineEl = document.getElementById('cuisineSelect');
+      const photoEl = document.getElementById('photoOnly');
+
+      if (type === 'all') {
+        tagEl.value = '';
+        cuisineEl.value = '';
+        photoEl.checked = false;
+      } else if (type === 'photo') {
+        photoEl.checked = !photoEl.checked;
+      } else if (type === 'cuisine') {
+        cuisineEl.value = cuisineEl.value === val ? '' : val;
+      } else if (type === 'tag') {
+        tagEl.value = tagEl.value === val ? '' : val;
       }
       refreshWorkspace(1);
     });

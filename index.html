@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>כשרות ישראל · מפת בתי האוכל הכשרים ותעודות רשמיות</title>
-  <meta name="description" content="מפה וחיפוש מאומתים של מסעדות ובתי אוכל כשרים בישראל ישירות מהמועצות הדתיות, הרבנות הראשית והבדצים." />
+  <title>כשרות ישראל · מפת מסעדות כשרות ותעודות מאומתות</title>
+  <meta name="description" content="איתור מסעדות ובתי אוכל כשרים בישראל על המפה, כולל צילומי תעודות כשרות, אימות מול הרבנות והבד&quot;ץ והתרעות הסרת כשרות." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
   <link rel="stylesheet" href="./assets/app.css" />
@@ -15,572 +15,712 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand-group">
-        <h1 class="brand-title">כשרות ישראל</h1>
-        <span class="brand-meta">7,451 בתי אוכל · 5,893 על המפה</span>
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="#0B1F33" />
+            <path d="M18 6.5C13.3 6.5 9.5 10.2 9.5 14.9C9.5 20.6 16.4 27.6 17.3 28.5C17.7 28.9 18.3 28.9 18.7 28.5C19.6 27.6 26.5 20.6 26.5 14.9C26.5 10.2 22.7 6.5 18 6.5Z" fill="#0F766E" stroke="#F6F5F0" stroke-width="1.5" />
+            <path d="M14.6 14.9L17 17.3L21.8 12.5" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <div class="brand-group">
+          <h1 class="brand-title">כשרות ישראל</h1>
+          <span class="brand-meta">7,451 עסקים מאומתים בישראל</span>
+        </div>
       </div>
+
       <nav class="nav-bar" aria-label="ניווט ראשי">
-        <button type="button" class="nav-btn active" data-view="workspace" onclick="switchView('workspace')">מפה וחיפוש</button>
-        <button type="button" class="nav-btn" data-view="revocations" onclick="switchView('revocations')">הסרות כשרות</button>
-        <button type="button" class="nav-btn" data-view="councils" onclick="switchView('councils')">שקיפות המועצות</button>
-        <button type="button" class="nav-btn" data-view="api" onclick="switchView('api')">ממשק API ומפתחות</button>
+        <button type="button" class="nav-btn active" data-view="workspace" onclick="switchView('workspace')">מפת כשרות</button>
+        <button type="button" class="nav-btn" data-view="revocations" onclick="switchView('revocations')">אזהרות והסרות</button>
+        <button type="button" class="nav-btn" data-view="councils" onclick="switchView('councils')">מדד המועצות</button>
+        <button type="button" class="nav-btn" data-view="api" onclick="switchView('api')">למפתחים (API)</button>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- View 1: Live Map + Directory Split Workspace -->
+    <!-- View 1: Consumer Map + Directory Split Workspace -->
     <section id="view-workspace" class="view-panel active">
       <div class="workspace-shell">
-        <div class="search-bar-row">
-          <div class="search-input-wrap">
-            <input id="qInput" class="field-input" type="text" placeholder="חיפוש לפי שם עסק, רחוב, עיר או גוף כשרות..." />
-            <button type="button" id="clearQBtn" class="clear-input-btn" aria-label="נקה חיפוש" hidden>&times;</button>
-          </div>
-          <button type="button" id="toggleFiltersBtn" class="btn-subtle toggle-filters-btn" aria-expanded="false" aria-controls="advancedFilters">
-            סינון מתקדם
-            <span id="activeFilterCount" class="filter-badge" hidden>0</span>
-          </button>
-          <button type="button" id="clearFiltersBtn" class="btn-subtle" hidden>איפוס סינון</button>
-        </div>
+        <div class="command-bar">
+          <div class="search-bar-row">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+              </svg>
+              <input id="qInput" class="field-input search-field" type="text" placeholder="מה בא לך לאכול? חפש מסעדה, עיר, רחוב או בד&quot;ץ..." />
+              <button type="button" id="clearQBtn" class="clear-input-btn" aria-label="נקה חיפוש" hidden>&times;</button>
+            </div>
 
-        <div class="quick-chips-row" role="group" aria-label="סינון מהיר">
-          <button type="button" class="quick-chip active" data-quick="all">הכול</button>
-          <button type="button" class="quick-chip" data-quick="מהדרין">מהדרין</button>
-          <button type="button" class="quick-chip" data-quick="חלבי">חלבי</button>
-          <button type="button" class="quick-chip" data-quick="בשרי">בשרי</button>
-          <button type="button" class="quick-chip" data-quick="פרווה">פרווה</button>
-          <button type="button" class="quick-chip" data-quick="photo">צילום תעודה (86)</button>
+            <button type="button" id="toggleFiltersBtn" class="btn-subtle toggle-filters-btn" aria-expanded="false" aria-controls="advancedFilters">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7"></line>
+                <line x1="4" y1="17" x2="20" y2="17"></line>
+                <circle cx="9" cy="7" r="2.5" fill="var(--surface)"></circle>
+                <circle cx="15" cy="17" r="2.5" fill="var(--surface)"></circle>
+              </svg>
+              <span>סינון מתקדם</span>
+              <span id="activeFilterCount" class="filter-badge" hidden>0</span>
+            </button>
+
+            <button type="button" id="clearFiltersBtn" class="btn-subtle clear-all-btn" hidden>נקה הכול</button>
+          </div>
+
+          <div class="quick-chips-row" role="group" aria-label="סינון מהיר לפי סגנון וכשרות">
+            <button type="button" class="quick-chip active" data-quick-type="all" data-quick-val="">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span>הכול</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="מהדרין">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3Z"></path>
+                <path d="M9.5 12.2l1.8 1.8 3.6-3.8"></path>
+              </svg>
+              <span>מהדרין</span>
+            </button>
+
+            <button type="button" class="quick-chip quick-chip-photo" data-quick-type="photo" data-quick-val="1">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"></path>
+                <circle cx="12" cy="13.5" r="3.2"></circle>
+              </svg>
+              <span>תעודה מצולמת (86)</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="פיצה ואיטלקי">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3L3.5 18.5a15 15 0 0 0 17 0L12 3Z"></path>
+                <circle cx="10.5" cy="12.5" r="1"></circle>
+                <circle cx="14" cy="14" r="1"></circle>
+              </svg>
+              <span>פיצה ואיטלקי</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="המבורגר ובשרים">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 10c0-3 3-5 7-5s7 2 7 5H5Z"></path>
+                <path d="M4 13.5h16"></path>
+                <path d="M5 17h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"></path>
+              </svg>
+              <span>המבורגר ובשרים</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="חומוס">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h16a8 8 0 0 1-16 0Z"></path>
+                <circle cx="12" cy="12" r="2.2"></circle>
+                <path d="M7 9.5c2-.8 8-.8 10 0"></path>
+              </svg>
+              <span>חומוס</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="שווארמה ופלאפל">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v18"></path>
+                <path d="M8 7h8l-1.2 10H9.2L8 7Z"></path>
+              </svg>
+              <span>שווארמה ופלאפל</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="סושי ואסייתי">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="10" rx="7" ry="4"></ellipse>
+                <path d="M5 10v4c0 2.2 3.1 4 7 4s7-1.8 7-4v-4"></path>
+                <circle cx="12" cy="10" r="1.5"></circle>
+              </svg>
+              <span>סושי ואסייתי</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="בית קפה">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4Z"></path>
+                <path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"></path>
+                <path d="M8 4.5v2.5M12 4.5v2.5"></path>
+              </svg>
+              <span>בית קפה</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="מאפייה וקונדיטוריה">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 16c-1.5-1.5-2-4-.5-6 1.5-2 4.5-3 6.5-3s5 1 6.5 3c1.5 2 1 4.5-.5 6H6Z"></path>
+                <path d="M9.5 7.5v5.5M14.5 7.5v5.5"></path>
+              </svg>
+              <span>מאפייה</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="cuisine" data-quick-val="גלידרייה וקינוחים">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 12a4 4 0 1 1 8 0"></path>
+                <path d="M8.5 12L12 20.5 15.5 12H8.5Z"></path>
+              </svg>
+              <span>גלידה וקינוחים</span>
+            </button>
+
+            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="חלבי">
+              <span>חלבי</span>
+            </button>
+            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="בשרי">
+              <span>בשרי</span>
+            </button>
+            <button type="button" class="quick-chip" data-quick-type="tag" data-quick-val="פרווה">
+              <span>פרווה</span>
+            </button>
+          </div>
         </div>
 
         <div id="advancedFilters" class="advanced-filters">
           <div class="filter-strip">
-            <select id="citySelect" class="field-select" aria-label="סינון לפי יישוב">
-              <option value="">כל היישובים</option>
-              
-              <option value="ירושלים">ירושלים</option>
-              
-              <option value="תל אביב-יפו">תל אביב-יפו</option>
-              
-              <option value="נתניה">נתניה</option>
-              
-              <option value="ראשון לציון">ראשון לציון</option>
-              
-              <option value="רמת גן">רמת גן</option>
-              
-              <option value="פתח תקווה">פתח תקווה</option>
-              
-              <option value="חיפה">חיפה</option>
-              
-              <option value="אשדוד">אשדוד</option>
-              
-              <option value="רחובות">רחובות</option>
-              
-              <option value="חדרה">חדרה</option>
-              
-              <option value="בת ים">בת ים</option>
-              
-              <option value="אור יהודה">אור יהודה</option>
-              
-              <option value="קריית גת">קריית גת</option>
-              
-              <option value="טבריה">טבריה</option>
-              
-              <option value="נהריה">נהריה</option>
-              
-              <option value="בית שמש">בית שמש</option>
-              
-              <option value="כפר סבא">כפר סבא</option>
-              
-              <option value="אילת">אילת</option>
-              
-              <option value="הרצליה">הרצליה</option>
-              
-              <option value="רמלה">רמלה</option>
-              
-              <option value="לוד">לוד</option>
-              
-              <option value="קרית שמונה">קרית שמונה</option>
-              
-              <option value="תל אביב - יפו">תל אביב - יפו</option>
-              
-              <option value="פרדס חנה-כרכור">פרדס חנה-כרכור</option>
-              
-              <option value="ראש העין">ראש העין</option>
-              
-              <option value="חולון">חולון</option>
-              
-              <option value="גדרה">גדרה</option>
-              
-              <option value="מודיעין-מכבים-רעות">מודיעין-מכבים-רעות</option>
-              
-              <option value="פתח תקוה">פתח תקוה</option>
-              
-              <option value="דימונה">דימונה</option>
-              
-              <option value="נתיבות">נתיבות</option>
-              
-              <option value="אשקלון">אשקלון</option>
-              
-              <option value="מעלה אדומים">מעלה אדומים</option>
-              
-              <option value="קרית אתא">קרית אתא</option>
-              
-              <option value="גבעתיים">גבעתיים</option>
-              
-              <option value="קרית ביאליק">קרית ביאליק</option>
-              
-              <option value="מבשרת ציון">מבשרת ציון</option>
-              
-              <option value="גבעת שמואל">גבעת שמואל</option>
-              
-              <option value="אריאל">אריאל</option>
-              
-              <option value="קרית אונו">קרית אונו</option>
-              
-              <option value="כרמיאל">כרמיאל</option>
-              
-              <option value="בני ברק">בני ברק</option>
-              
-              <option value="בית שאן">בית שאן</option>
-              
-              <option value="יקנעם עילית">יקנעם עילית</option>
-              
-              <option value="חריש">חריש</option>
-              
-              <option value="קצרין">קצרין</option>
-              
-              <option value="אפרת">אפרת</option>
-              
-              <option value="מגדל העמק">מגדל העמק</option>
-              
-              <option value="טירת כרמל">טירת כרמל</option>
-              
-              <option value="באר שבע">באר שבע</option>
-              
-              <option value="רעננה">רעננה</option>
-              
-              <option value="רמת השרון">רמת השרון</option>
-              
-              <option value="שדרות">שדרות</option>
-              
-              <option value="מודיעין מכבים רעות">מודיעין מכבים רעות</option>
-              
-              <option value="כפר יונה">כפר יונה</option>
-              
-              <option value="אופקים">אופקים</option>
-              
-              <option value="יבנה">יבנה</option>
-              
-              <option value="הוד השרון">הוד השרון</option>
-              
-              <option value="ביתר עילית">ביתר עילית</option>
-              
-              <option value="ערד">ערד</option>
-              
-              <option value="ראש פינה">ראש פינה</option>
-              
-              <option value="עכו">עכו</option>
-              
-              <option value="קרית מוצקין">קרית מוצקין</option>
-              
-              <option value="גן יבנה">גן יבנה</option>
-              
-              <option value="קרית מלאכי">קרית מלאכי</option>
-              
-              <option value="נוף הגליל">נוף הגליל</option>
-              
-              <option value="חצור הגלילית">חצור הגלילית</option>
-              
-              <option value="נשר">נשר</option>
-              
-              <option value="ירוחם">ירוחם</option>
-              
-              <option value="באר יעקב">באר יעקב</option>
-              
-              <option value="תל מונד">תל מונד</option>
-              
-              <option value="ראשל&#34;צ">ראשל&#34;צ</option>
-              
-              <option value="עפולה">עפולה</option>
-              
-              <option value="שלומי">שלומי</option>
-              
-              <option value="גבעת זאב">גבעת זאב</option>
-              
-              <option value="רמת ישי">רמת ישי</option>
-              
-              <option value="נס ציונה">נס ציונה</option>
-              
-              <option value="באר טוביה">באר טוביה</option>
-              
-              <option value="קריית אונו">קריית אונו</option>
-              
-              <option value="גני תקווה">גני תקווה</option>
-              
-              <option value="קרית עקרון">קרית עקרון</option>
-              
-              <option value="מזכרת בתיה">מזכרת בתיה</option>
-              
-              <option value="יהוד">יהוד</option>
-              
-              <option value="אור עקיבא">אור עקיבא</option>
-              
-              <option value="אזור">אזור</option>
-              
-              <option value="קרני שומרון">קרני שומרון</option>
-              
-              <option value="קרית טבעון">קרית טבעון</option>
-              
-              <option value="כוכב יאיר">כוכב יאיר</option>
-              
-              <option value="מצפה רמון">מצפה רמון</option>
-              
-              <option value="קריית ביאליק">קריית ביאליק</option>
-              
-              <option value="קרית ארבע">קרית ארבע</option>
-              
-              <option value="כפר תבור">כפר תבור</option>
-              
-              <option value="אורנית">אורנית</option>
-              
-              <option value="כפר תפוח">כפר תפוח</option>
-              
-              <option value="קריית מלאכי">קריית מלאכי</option>
-              
-              <option value="קריית אתא">קריית אתא</option>
-              
-              <option value="כפר עציון">כפר עציון</option>
-              
-              <option value="תל אביב">תל אביב</option>
-              
-              <option value="בית דגן">בית דגן</option>
-              
-              <option value="קרית יערים">קרית יערים</option>
-              
-              <option value="מודיעין">מודיעין</option>
-              
-              <option value="צפת">צפת</option>
-              
-              <option value="אלפי מנשה">אלפי מנשה</option>
-              
-              <option value="בני עי&#34;ש">בני עי&#34;ש</option>
-              
-              <option value="בית אל">בית אל</option>
-              
-              <option value="כפר אדומים">כפר אדומים</option>
-              
-              <option value="גבעת אבני">גבעת אבני</option>
-              
-              <option value="אלמוג">אלמוג</option>
-              
-              <option value="קריית מוצקין">קריית מוצקין</option>
-              
-              <option value="קריית שמונה">קריית שמונה</option>
-              
-              <option value="עין שמר">עין שמר</option>
-              
-              <option value="עמנואל">עמנואל</option>
-              
-              <option value="שילה">שילה</option>
-              
-              <option value="פדואל">פדואל</option>
-              
-              <option value="רבבה">רבבה</option>
-              
-              <option value="שקד">שקד</option>
-              
-              <option value="כפר חב&#34;ד">כפר חב&#34;ד</option>
-              
-              <option value="בני יהודה">בני יהודה</option>
-              
-              <option value="טירת הכרמל">טירת הכרמל</option>
-              
-              <option value="שוהם">שוהם</option>
-              
-              <option value="גבע בנימין">גבע בנימין</option>
-              
-              <option value="חברון">חברון</option>
-              
-              <option value="אליכין">אליכין</option>
-              
-              <option value="מגדל">מגדל</option>
-              
-              <option value="עופרה">עופרה</option>
-              
-              <option value="בת חפר">בת חפר</option>
-              
-              <option value="כפר החורש">כפר החורש</option>
-              
-              <option value="כפר ברוך">כפר ברוך</option>
-              
-              <option value="אלונים">אלונים</option>
-              
-              <option value="איתמר">איתמר</option>
-              
-              <option value="ברוכין">ברוכין</option>
-              
-              <option value="לשם">לשם</option>
-              
-              <option value="עלי זהב">עלי זהב</option>
-              
-              <option value="זיתן">זיתן</option>
-              
-              <option value="גבעת יואב">גבעת יואב</option>
-              
-              <option value="חספין">חספין</option>
-              
-              <option value="מרום גולן">מרום גולן</option>
-              
-              <option value="נטור">נטור</option>
-              
-              <option value="גוש עציון">גוש עציון</option>
-              
-              <option value="קריית ים">קריית ים</option>
-              
-              <option value="פרדס חנה כרכור">פרדס חנה כרכור</option>
-              
-              <option value="קדימה">קדימה</option>
-              
-              <option value="בנימינה">בנימינה</option>
-              
-              <option value="קריית עקרון">קריית עקרון</option>
-              
-              <option value="כפר פינס">כפר פינס</option>
-              
-              <option value="פרדסיה">פרדסיה</option>
-              
-              <option value="אלקנה">אלקנה</option>
-              
-              <option value="מטולה">מטולה</option>
-              
-              <option value="מיתר">מיתר</option>
-              
-              <option value="עלי">עלי</option>
-              
-            </select>
-            <select id="bodySelect" class="field-select" aria-label="סינון לפי גוף כשרות">
-              <option value="">כל גופי הכשרות</option>
-              
-              <option value="בד&#34;ץ בית יוסף">בד&#34;ץ בית יוסף</option>
-              
-              <option value="רבנות תל אביב-יפו">רבנות תל אביב-יפו</option>
-              
-              <option value="הרבנות והמועצה הדתית ירושלים">הרבנות והמועצה הדתית ירושלים</option>
-              
-              <option value="מועצה דתית ראשון לציון">מועצה דתית ראשון לציון</option>
-              
-              <option value="רבנות ירושלים">רבנות ירושלים</option>
-              
-              <option value="מועצה דתית פתח תקווה">מועצה דתית פתח תקווה</option>
-              
-              <option value="מועצה דתית נתניה">מועצה דתית נתניה</option>
-              
-              <option value="הרבנות והמועצה הדתית חיפה">הרבנות והמועצה הדתית חיפה</option>
-              
-              <option value="רבנות רחובות">רבנות רחובות</option>
-              
-              <option value="הרבנות והמועצה הדתית נתניה">הרבנות והמועצה הדתית נתניה</option>
-              
-              <option value="הרבנות והמועצה הדתית נהריה">הרבנות והמועצה הדתית נהריה</option>
-              
-              <option value="רבנות בת ים">רבנות בת ים</option>
-              
-              <option value="הרבנות והמועצה הדתית אשדוד">הרבנות והמועצה הדתית אשדוד</option>
-              
-              <option value="הרבנות והמועצה הדתית כפר סבא">הרבנות והמועצה הדתית כפר סבא</option>
-              
-              <option value="הרבנות והמועצה הדתית רמת גן">הרבנות והמועצה הדתית רמת גן</option>
-              
-              <option value="מועצה דתית חדרה">מועצה דתית חדרה</option>
-              
-              <option value="הרבנות והמועצה הדתית טבריה">הרבנות והמועצה הדתית טבריה</option>
-              
-              <option value="רבנות קריית גת">רבנות קריית גת</option>
-              
-              <option value="מועצה דתית הרצליה">מועצה דתית הרצליה</option>
-              
-              <option value="מועצה דתית רמת גן">מועצה דתית רמת גן</option>
-              
-              <option value="רבנות אילת">רבנות אילת</option>
-              
-              <option value="הרבנות והמועצה הדתית קריית שמונה">הרבנות והמועצה הדתית קריית שמונה</option>
-              
-              <option value="רבנות בית שמש">רבנות בית שמש</option>
-              
-              <option value="בד&#34;ץ חוג חתם סופר פתח תקווה">בד&#34;ץ חוג חתם סופר פתח תקווה</option>
-              
-              <option value="רבנות אור יהודה">רבנות אור יהודה</option>
-              
-              <option value="הרבנות והמועצה הדתית פרדס חנה-כרכור">הרבנות והמועצה הדתית פרדס חנה-כרכור</option>
-              
-              <option value="הרבנות והמועצה הדתית רמלה">הרבנות והמועצה הדתית רמלה</option>
-              
-              <option value="רבנות מקומית מודיעין-מכבים-רעות">רבנות מקומית מודיעין-מכבים-רעות</option>
-              
-              <option value="מועצה דתית אור יהודה">מועצה דתית אור יהודה</option>
-              
-              <option value="הרבנות והמועצה הדתית שומרון">הרבנות והמועצה הדתית שומרון</option>
-              
-              <option value="הרבנות והמועצה הדתית ראש העין">הרבנות והמועצה הדתית ראש העין</option>
-              
-              <option value="הרבנות והמועצה הדתית גדרה">הרבנות והמועצה הדתית גדרה</option>
-              
-              <option value="צהר פיקוח מזון">צהר פיקוח מזון</option>
-              
-              <option value="מועצה דתית קריית ביאליק">מועצה דתית קריית ביאליק</option>
-              
-              <option value="הרבנות והמועצה הדתית קריית אתא">הרבנות והמועצה הדתית קריית אתא</option>
-              
-              <option value="הרבנות והמועצה הדתית קריית אונו">הרבנות והמועצה הדתית קריית אונו</option>
-              
-              <option value="הרבנות והמועצה הדתית גבעתיים">הרבנות והמועצה הדתית גבעתיים</option>
-              
-              <option value="הרבנות והמועצה הדתית מבשרת ציון">הרבנות והמועצה הדתית מבשרת ציון</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית מטה בנימין">הרבנות והמועצה הדתית אזורית מטה בנימין</option>
-              
-              <option value="הרבנות והמועצה הדתית לוד">הרבנות והמועצה הדתית לוד</option>
-              
-              <option value="מועצה דתית מעלה אדומים">מועצה דתית מעלה אדומים</option>
-              
-              <option value="הרבנות והמועצה הדתית יקנעם עילית">הרבנות והמועצה הדתית יקנעם עילית</option>
-              
-              <option value="הרבנות והמועצה הדתית גבעת שמואל">הרבנות והמועצה הדתית גבעת שמואל</option>
-              
-              <option value="הרבנות והמועצה הדתית חדרה">הרבנות והמועצה הדתית חדרה</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית רמת הגולן">הרבנות והמועצה הדתית אזורית רמת הגולן</option>
-              
-              <option value="רבנות מקומית חריש">רבנות מקומית חריש</option>
-              
-              <option value="רבנות כרמיאל">רבנות כרמיאל</option>
-              
-              <option value="הרבנות והמועצה הדתית אריאל">הרבנות והמועצה הדתית אריאל</option>
-              
-              <option value="רבנות דימונה">רבנות דימונה</option>
-              
-              <option value="הרבנות והמועצה הדתית דימונה">הרבנות והמועצה הדתית דימונה</option>
-              
-              <option value="הרבנות והמועצה הדתית בית שאן">הרבנות והמועצה הדתית בית שאן</option>
-              
-              <option value="בד&#34;ץ יורה דעה (הרב מחפוד)">בד&#34;ץ יורה דעה (הרב מחפוד)</option>
-              
-              <option value="הרבנות והמועצה הדתית קריית מלאכי">הרבנות והמועצה הדתית קריית מלאכי</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית עמק יזרעאל">הרבנות והמועצה הדתית אזורית עמק יזרעאל</option>
-              
-              <option value="בד&#34;ץ העדה החרדית ירושלים">בד&#34;ץ העדה החרדית ירושלים</option>
-              
-              <option value="הרבנות והמועצה הדתית טירת כרמל">הרבנות והמועצה הדתית טירת כרמל</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית עמק חפר">הרבנות והמועצה הדתית אזורית עמק חפר</option>
-              
-              <option value="בד&#34;ץ הרב לנדא">בד&#34;ץ הרב לנדא</option>
-              
-              <option value="הרבנות והמועצה הדתית קצרין">הרבנות והמועצה הדתית קצרין</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית בקעת הירדן">הרבנות והמועצה הדתית אזורית בקעת הירדן</option>
-              
-              <option value="בד&#34;ץ מהדרין הרב רובין">בד&#34;ץ מהדרין הרב רובין</option>
-              
-              <option value="מועצה דתית לוד">מועצה דתית לוד</option>
-              
-              <option value="הרבנות והמועצה הדתית מגדל העמק">הרבנות והמועצה הדתית מגדל העמק</option>
-              
-              <option value="בד&#34;ץ חוג חתם סופר בני ברק">בד&#34;ץ חוג חתם סופר בני ברק</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית גוש עציון">הרבנות והמועצה הדתית אזורית גוש עציון</option>
-              
-              <option value="הרבנות והמועצה הדתית רמת השרון">הרבנות והמועצה הדתית רמת השרון</option>
-              
-              <option value="הרבנות והמועצה הדתית נתיבות">הרבנות והמועצה הדתית נתיבות</option>
-              
-              <option value="הרבנות והמועצה הדתית כפר יונה">הרבנות והמועצה הדתית כפר יונה</option>
-              
-              <option value="רבנות אזורית מטה אשר">רבנות אזורית מטה אשר</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית עמק הירדן">הרבנות והמועצה הדתית אזורית עמק הירדן</option>
-              
-              <option value="הרבנות והמועצה הדתית ערד">הרבנות והמועצה הדתית ערד</option>
-              
-              <option value="הרבנות והמועצה הדתית ביתר עילית">הרבנות והמועצה הדתית ביתר עילית</option>
-              
-              <option value="רבנות אפרת">רבנות אפרת</option>
-              
-              <option value="מועצה דתית קריית מוצקין">מועצה דתית קריית מוצקין</option>
-              
-              <option value="הרבנות והמועצה הדתית ראש פינה">הרבנות והמועצה הדתית ראש פינה</option>
-              
-              <option value="הרבנות והמועצה הדתית חצור הגלילית">הרבנות והמועצה הדתית חצור הגלילית</option>
-              
-              <option value="מועצה דתית נתיבות">מועצה דתית נתיבות</option>
-              
-              <option value="הרבנות והמועצה הדתית אזורית כפר פינס - מנשה">הרבנות והמועצה הדתית אזורית כפר פינס - מנשה</option>
-              
-              <option value="הרבנות והמועצה הדתית נוף הגליל">הרבנות והמועצה הדתית נוף הגליל</option>
-              
-              <option value="הרבנות והמועצה הדתית נשר">הרבנות והמועצה הדתית נשר</option>
-              
-            </select>
-            <select id="tagSelect" class="field-select" aria-label="סינון לפי רמה וסוג">
-              <option value="">כל הרמות והסוגים</option>
-              <option value="מהדרין">מהדרין</option>
-              <option value="בד&quot;ץ">בד"ץ</option>
-              <option value="חלבי">חלבי</option>
-              <option value="בשרי">בשרי</option>
-              <option value="פרווה">פרווה</option>
-            </select>
-            <select id="cuisineSelect" class="field-select" aria-label="סינון לפי סגנון אוכל">
-              <option value="">כל סגנונות האוכל</option>
-              
-              <option value="מאפייה וקונדיטוריה">מאפייה וקונדיטוריה</option>
-              
-              <option value="פיצה ואיטלקי">פיצה ואיטלקי</option>
-              
-              <option value="בית קפה">בית קפה</option>
-              
-              <option value="המבורגר ובשרים">המבורגר ובשרים</option>
-              
-              <option value="שווארמה ופלאפל">שווארמה ופלאפל</option>
-              
-              <option value="כריכים ושניצל">כריכים ושניצל</option>
-              
-              <option value="גלידרייה וקינוחים">גלידרייה וקינוחים</option>
-              
-              <option value="חומוס">חומוס</option>
-              
-              <option value="סושי ואסייתי">סושי ואסייתי</option>
-              
-              <option value="דגים">דגים</option>
-              
-            </select>
-            <select id="certKindSelect" class="field-select" aria-label="סינון לפי סוג תעודה">
-              <option value="">כל סוגי התעודות</option>
-              <option value="physical_photo">צילום תעודה פיזית בלבד</option>
-              <option value="physical_or_pdf">צילום פיזי או PDF רשמי</option>
-              <option value="digital_cert">תעודה דיגיטלית רשמית</option>
-            </select>
+            <div class="filter-field">
+              <label class="filter-field-label" for="citySelect">יישוב</label>
+              <select id="citySelect" class="field-select" aria-label="סינון לפי יישוב">
+                <option value="">כל היישובים</option>
+                
+                <option value="ירושלים">ירושלים</option>
+                
+                <option value="תל אביב-יפו">תל אביב-יפו</option>
+                
+                <option value="נתניה">נתניה</option>
+                
+                <option value="ראשון לציון">ראשון לציון</option>
+                
+                <option value="רמת גן">רמת גן</option>
+                
+                <option value="פתח תקווה">פתח תקווה</option>
+                
+                <option value="חיפה">חיפה</option>
+                
+                <option value="אשדוד">אשדוד</option>
+                
+                <option value="רחובות">רחובות</option>
+                
+                <option value="חדרה">חדרה</option>
+                
+                <option value="בת ים">בת ים</option>
+                
+                <option value="אור יהודה">אור יהודה</option>
+                
+                <option value="קריית גת">קריית גת</option>
+                
+                <option value="טבריה">טבריה</option>
+                
+                <option value="נהריה">נהריה</option>
+                
+                <option value="בית שמש">בית שמש</option>
+                
+                <option value="כפר סבא">כפר סבא</option>
+                
+                <option value="אילת">אילת</option>
+                
+                <option value="הרצליה">הרצליה</option>
+                
+                <option value="רמלה">רמלה</option>
+                
+                <option value="לוד">לוד</option>
+                
+                <option value="קרית שמונה">קרית שמונה</option>
+                
+                <option value="תל אביב - יפו">תל אביב - יפו</option>
+                
+                <option value="פרדס חנה-כרכור">פרדס חנה-כרכור</option>
+                
+                <option value="ראש העין">ראש העין</option>
+                
+                <option value="חולון">חולון</option>
+                
+                <option value="גדרה">גדרה</option>
+                
+                <option value="מודיעין-מכבים-רעות">מודיעין-מכבים-רעות</option>
+                
+                <option value="פתח תקוה">פתח תקוה</option>
+                
+                <option value="דימונה">דימונה</option>
+                
+                <option value="נתיבות">נתיבות</option>
+                
+                <option value="אשקלון">אשקלון</option>
+                
+                <option value="מעלה אדומים">מעלה אדומים</option>
+                
+                <option value="קרית אתא">קרית אתא</option>
+                
+                <option value="גבעתיים">גבעתיים</option>
+                
+                <option value="קרית ביאליק">קרית ביאליק</option>
+                
+                <option value="מבשרת ציון">מבשרת ציון</option>
+                
+                <option value="גבעת שמואל">גבעת שמואל</option>
+                
+                <option value="אריאל">אריאל</option>
+                
+                <option value="קרית אונו">קרית אונו</option>
+                
+                <option value="כרמיאל">כרמיאל</option>
+                
+                <option value="בני ברק">בני ברק</option>
+                
+                <option value="בית שאן">בית שאן</option>
+                
+                <option value="יקנעם עילית">יקנעם עילית</option>
+                
+                <option value="חריש">חריש</option>
+                
+                <option value="קצרין">קצרין</option>
+                
+                <option value="אפרת">אפרת</option>
+                
+                <option value="מגדל העמק">מגדל העמק</option>
+                
+                <option value="טירת כרמל">טירת כרמל</option>
+                
+                <option value="באר שבע">באר שבע</option>
+                
+                <option value="רעננה">רעננה</option>
+                
+                <option value="רמת השרון">רמת השרון</option>
+                
+                <option value="שדרות">שדרות</option>
+                
+                <option value="מודיעין מכבים רעות">מודיעין מכבים רעות</option>
+                
+                <option value="כפר יונה">כפר יונה</option>
+                
+                <option value="אופקים">אופקים</option>
+                
+                <option value="יבנה">יבנה</option>
+                
+                <option value="הוד השרון">הוד השרון</option>
+                
+                <option value="ביתר עילית">ביתר עילית</option>
+                
+                <option value="ערד">ערד</option>
+                
+                <option value="ראש פינה">ראש פינה</option>
+                
+                <option value="עכו">עכו</option>
+                
+                <option value="קרית מוצקין">קרית מוצקין</option>
+                
+                <option value="גן יבנה">גן יבנה</option>
+                
+                <option value="קרית מלאכי">קרית מלאכי</option>
+                
+                <option value="נוף הגליל">נוף הגליל</option>
+                
+                <option value="חצור הגלילית">חצור הגלילית</option>
+                
+                <option value="נשר">נשר</option>
+                
+                <option value="ירוחם">ירוחם</option>
+                
+                <option value="באר יעקב">באר יעקב</option>
+                
+                <option value="תל מונד">תל מונד</option>
+                
+                <option value="ראשל&#34;צ">ראשל&#34;צ</option>
+                
+                <option value="עפולה">עפולה</option>
+                
+                <option value="שלומי">שלומי</option>
+                
+                <option value="גבעת זאב">גבעת זאב</option>
+                
+                <option value="רמת ישי">רמת ישי</option>
+                
+                <option value="נס ציונה">נס ציונה</option>
+                
+                <option value="באר טוביה">באר טוביה</option>
+                
+                <option value="קריית אונו">קריית אונו</option>
+                
+                <option value="גני תקווה">גני תקווה</option>
+                
+                <option value="קרית עקרון">קרית עקרון</option>
+                
+                <option value="מזכרת בתיה">מזכרת בתיה</option>
+                
+                <option value="יהוד">יהוד</option>
+                
+                <option value="אור עקיבא">אור עקיבא</option>
+                
+                <option value="אזור">אזור</option>
+                
+                <option value="קרני שומרון">קרני שומרון</option>
+                
+                <option value="קרית טבעון">קרית טבעון</option>
+                
+                <option value="כוכב יאיר">כוכב יאיר</option>
+                
+                <option value="מצפה רמון">מצפה רמון</option>
+                
+                <option value="קריית ביאליק">קריית ביאליק</option>
+                
+                <option value="קרית ארבע">קרית ארבע</option>
+                
+                <option value="כפר תבור">כפר תבור</option>
+                
+                <option value="אורנית">אורנית</option>
+                
+                <option value="כפר תפוח">כפר תפוח</option>
+                
+                <option value="קריית מלאכי">קריית מלאכי</option>
+                
+                <option value="קריית אתא">קריית אתא</option>
+                
+                <option value="כפר עציון">כפר עציון</option>
+                
+                <option value="תל אביב">תל אביב</option>
+                
+                <option value="בית דגן">בית דגן</option>
+                
+                <option value="קרית יערים">קרית יערים</option>
+                
+                <option value="מודיעין">מודיעין</option>
+                
+                <option value="צפת">צפת</option>
+                
+                <option value="אלפי מנשה">אלפי מנשה</option>
+                
+                <option value="בני עי&#34;ש">בני עי&#34;ש</option>
+                
+                <option value="בית אל">בית אל</option>
+                
+                <option value="כפר אדומים">כפר אדומים</option>
+                
+                <option value="גבעת אבני">גבעת אבני</option>
+                
+                <option value="אלמוג">אלמוג</option>
+                
+                <option value="קריית מוצקין">קריית מוצקין</option>
+                
+                <option value="קריית שמונה">קריית שמונה</option>
+                
+                <option value="עין שמר">עין שמר</option>
+                
+                <option value="עמנואל">עמנואל</option>
+                
+                <option value="שילה">שילה</option>
+                
+                <option value="פדואל">פדואל</option>
+                
+                <option value="רבבה">רבבה</option>
+                
+                <option value="שקד">שקד</option>
+                
+                <option value="כפר חב&#34;ד">כפר חב&#34;ד</option>
+                
+                <option value="בני יהודה">בני יהודה</option>
+                
+                <option value="טירת הכרמל">טירת הכרמל</option>
+                
+                <option value="שוהם">שוהם</option>
+                
+                <option value="גבע בנימין">גבע בנימין</option>
+                
+                <option value="חברון">חברון</option>
+                
+                <option value="אליכין">אליכין</option>
+                
+                <option value="מגדל">מגדל</option>
+                
+                <option value="עופרה">עופרה</option>
+                
+                <option value="בת חפר">בת חפר</option>
+                
+                <option value="כפר החורש">כפר החורש</option>
+                
+                <option value="כפר ברוך">כפר ברוך</option>
+                
+                <option value="אלונים">אלונים</option>
+                
+                <option value="איתמר">איתמר</option>
+                
+                <option value="ברוכין">ברוכין</option>
+                
+                <option value="לשם">לשם</option>
+                
+                <option value="עלי זהב">עלי זהב</option>
+                
+                <option value="זיתן">זיתן</option>
+                
+                <option value="גבעת יואב">גבעת יואב</option>
+                
+                <option value="חספין">חספין</option>
+                
+                <option value="מרום גולן">מרום גולן</option>
+                
+                <option value="נטור">נטור</option>
+                
+                <option value="גוש עציון">גוש עציון</option>
+                
+                <option value="קריית ים">קריית ים</option>
+                
+                <option value="פרדס חנה כרכור">פרדס חנה כרכור</option>
+                
+                <option value="קדימה">קדימה</option>
+                
+                <option value="בנימינה">בנימינה</option>
+                
+                <option value="קריית עקרון">קריית עקרון</option>
+                
+                <option value="כפר פינס">כפר פינס</option>
+                
+                <option value="פרדסיה">פרדסיה</option>
+                
+                <option value="אלקנה">אלקנה</option>
+                
+                <option value="מטולה">מטולה</option>
+                
+                <option value="מיתר">מיתר</option>
+                
+                <option value="עלי">עלי</option>
+                
+              </select>
+            </div>
+            <div class="filter-field">
+              <label class="filter-field-label" for="bodySelect">גוף כשרות</label>
+              <select id="bodySelect" class="field-select" aria-label="סינון לפי גוף כשרות">
+                <option value="">כל גופי הכשרות</option>
+                
+                <option value="בד&#34;ץ בית יוסף">בד&#34;ץ בית יוסף</option>
+                
+                <option value="רבנות תל אביב-יפו">רבנות תל אביב-יפו</option>
+                
+                <option value="הרבנות והמועצה הדתית ירושלים">הרבנות והמועצה הדתית ירושלים</option>
+                
+                <option value="מועצה דתית ראשון לציון">מועצה דתית ראשון לציון</option>
+                
+                <option value="רבנות ירושלים">רבנות ירושלים</option>
+                
+                <option value="מועצה דתית פתח תקווה">מועצה דתית פתח תקווה</option>
+                
+                <option value="מועצה דתית נתניה">מועצה דתית נתניה</option>
+                
+                <option value="הרבנות והמועצה הדתית חיפה">הרבנות והמועצה הדתית חיפה</option>
+                
+                <option value="רבנות רחובות">רבנות רחובות</option>
+                
+                <option value="הרבנות והמועצה הדתית נתניה">הרבנות והמועצה הדתית נתניה</option>
+                
+                <option value="הרבנות והמועצה הדתית נהריה">הרבנות והמועצה הדתית נהריה</option>
+                
+                <option value="רבנות בת ים">רבנות בת ים</option>
+                
+                <option value="הרבנות והמועצה הדתית אשדוד">הרבנות והמועצה הדתית אשדוד</option>
+                
+                <option value="הרבנות והמועצה הדתית כפר סבא">הרבנות והמועצה הדתית כפר סבא</option>
+                
+                <option value="הרבנות והמועצה הדתית רמת גן">הרבנות והמועצה הדתית רמת גן</option>
+                
+                <option value="מועצה דתית חדרה">מועצה דתית חדרה</option>
+                
+                <option value="הרבנות והמועצה הדתית טבריה">הרבנות והמועצה הדתית טבריה</option>
+                
+                <option value="רבנות קריית גת">רבנות קריית גת</option>
+                
+                <option value="מועצה דתית הרצליה">מועצה דתית הרצליה</option>
+                
+                <option value="מועצה דתית רמת גן">מועצה דתית רמת גן</option>
+                
+                <option value="רבנות אילת">רבנות אילת</option>
+                
+                <option value="הרבנות והמועצה הדתית קריית שמונה">הרבנות והמועצה הדתית קריית שמונה</option>
+                
+                <option value="רבנות בית שמש">רבנות בית שמש</option>
+                
+                <option value="בד&#34;ץ חוג חתם סופר פתח תקווה">בד&#34;ץ חוג חתם סופר פתח תקווה</option>
+                
+                <option value="רבנות אור יהודה">רבנות אור יהודה</option>
+                
+                <option value="הרבנות והמועצה הדתית פרדס חנה-כרכור">הרבנות והמועצה הדתית פרדס חנה-כרכור</option>
+                
+                <option value="הרבנות והמועצה הדתית רמלה">הרבנות והמועצה הדתית רמלה</option>
+                
+                <option value="רבנות מקומית מודיעין-מכבים-רעות">רבנות מקומית מודיעין-מכבים-רעות</option>
+                
+                <option value="מועצה דתית אור יהודה">מועצה דתית אור יהודה</option>
+                
+                <option value="הרבנות והמועצה הדתית שומרון">הרבנות והמועצה הדתית שומרון</option>
+                
+                <option value="הרבנות והמועצה הדתית ראש העין">הרבנות והמועצה הדתית ראש העין</option>
+                
+                <option value="הרבנות והמועצה הדתית גדרה">הרבנות והמועצה הדתית גדרה</option>
+                
+                <option value="צהר פיקוח מזון">צהר פיקוח מזון</option>
+                
+                <option value="מועצה דתית קריית ביאליק">מועצה דתית קריית ביאליק</option>
+                
+                <option value="הרבנות והמועצה הדתית קריית אתא">הרבנות והמועצה הדתית קריית אתא</option>
+                
+                <option value="הרבנות והמועצה הדתית קריית אונו">הרבנות והמועצה הדתית קריית אונו</option>
+                
+                <option value="הרבנות והמועצה הדתית גבעתיים">הרבנות והמועצה הדתית גבעתיים</option>
+                
+                <option value="הרבנות והמועצה הדתית מבשרת ציון">הרבנות והמועצה הדתית מבשרת ציון</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית מטה בנימין">הרבנות והמועצה הדתית אזורית מטה בנימין</option>
+                
+                <option value="הרבנות והמועצה הדתית לוד">הרבנות והמועצה הדתית לוד</option>
+                
+                <option value="מועצה דתית מעלה אדומים">מועצה דתית מעלה אדומים</option>
+                
+                <option value="הרבנות והמועצה הדתית יקנעם עילית">הרבנות והמועצה הדתית יקנעם עילית</option>
+                
+                <option value="הרבנות והמועצה הדתית גבעת שמואל">הרבנות והמועצה הדתית גבעת שמואל</option>
+                
+                <option value="הרבנות והמועצה הדתית חדרה">הרבנות והמועצה הדתית חדרה</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית רמת הגולן">הרבנות והמועצה הדתית אזורית רמת הגולן</option>
+                
+                <option value="רבנות מקומית חריש">רבנות מקומית חריש</option>
+                
+                <option value="רבנות כרמיאל">רבנות כרמיאל</option>
+                
+                <option value="הרבנות והמועצה הדתית אריאל">הרבנות והמועצה הדתית אריאל</option>
+                
+                <option value="רבנות דימונה">רבנות דימונה</option>
+                
+                <option value="הרבנות והמועצה הדתית דימונה">הרבנות והמועצה הדתית דימונה</option>
+                
+                <option value="הרבנות והמועצה הדתית בית שאן">הרבנות והמועצה הדתית בית שאן</option>
+                
+                <option value="בד&#34;ץ יורה דעה (הרב מחפוד)">בד&#34;ץ יורה דעה (הרב מחפוד)</option>
+                
+                <option value="הרבנות והמועצה הדתית קריית מלאכי">הרבנות והמועצה הדתית קריית מלאכי</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית עמק יזרעאל">הרבנות והמועצה הדתית אזורית עמק יזרעאל</option>
+                
+                <option value="בד&#34;ץ העדה החרדית ירושלים">בד&#34;ץ העדה החרדית ירושלים</option>
+                
+                <option value="הרבנות והמועצה הדתית טירת כרמל">הרבנות והמועצה הדתית טירת כרמל</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית עמק חפר">הרבנות והמועצה הדתית אזורית עמק חפר</option>
+                
+                <option value="בד&#34;ץ הרב לנדא">בד&#34;ץ הרב לנדא</option>
+                
+                <option value="הרבנות והמועצה הדתית קצרין">הרבנות והמועצה הדתית קצרין</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית בקעת הירדן">הרבנות והמועצה הדתית אזורית בקעת הירדן</option>
+                
+                <option value="בד&#34;ץ מהדרין הרב רובין">בד&#34;ץ מהדרין הרב רובין</option>
+                
+                <option value="מועצה דתית לוד">מועצה דתית לוד</option>
+                
+                <option value="הרבנות והמועצה הדתית מגדל העמק">הרבנות והמועצה הדתית מגדל העמק</option>
+                
+                <option value="בד&#34;ץ חוג חתם סופר בני ברק">בד&#34;ץ חוג חתם סופר בני ברק</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית גוש עציון">הרבנות והמועצה הדתית אזורית גוש עציון</option>
+                
+                <option value="הרבנות והמועצה הדתית רמת השרון">הרבנות והמועצה הדתית רמת השרון</option>
+                
+                <option value="הרבנות והמועצה הדתית נתיבות">הרבנות והמועצה הדתית נתיבות</option>
+                
+                <option value="הרבנות והמועצה הדתית כפר יונה">הרבנות והמועצה הדתית כפר יונה</option>
+                
+                <option value="רבנות אזורית מטה אשר">רבנות אזורית מטה אשר</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית עמק הירדן">הרבנות והמועצה הדתית אזורית עמק הירדן</option>
+                
+                <option value="הרבנות והמועצה הדתית ערד">הרבנות והמועצה הדתית ערד</option>
+                
+                <option value="הרבנות והמועצה הדתית ביתר עילית">הרבנות והמועצה הדתית ביתר עילית</option>
+                
+                <option value="רבנות אפרת">רבנות אפרת</option>
+                
+                <option value="מועצה דתית קריית מוצקין">מועצה דתית קריית מוצקין</option>
+                
+                <option value="הרבנות והמועצה הדתית ראש פינה">הרבנות והמועצה הדתית ראש פינה</option>
+                
+                <option value="הרבנות והמועצה הדתית חצור הגלילית">הרבנות והמועצה הדתית חצור הגלילית</option>
+                
+                <option value="מועצה דתית נתיבות">מועצה דתית נתיבות</option>
+                
+                <option value="הרבנות והמועצה הדתית אזורית כפר פינס - מנשה">הרבנות והמועצה הדתית אזורית כפר פינס - מנשה</option>
+                
+                <option value="הרבנות והמועצה הדתית נוף הגליל">הרבנות והמועצה הדתית נוף הגליל</option>
+                
+                <option value="הרבנות והמועצה הדתית נשר">הרבנות והמועצה הדתית נשר</option>
+                
+              </select>
+            </div>
+            <div class="filter-field">
+              <label class="filter-field-label" for="tagSelect">רמה וכשרות</label>
+              <select id="tagSelect" class="field-select" aria-label="סינון לפי רמה וסוג">
+                <option value="">כל הרמות</option>
+                <option value="מהדרין">מהדרין</option>
+                <option value="בד&quot;ץ">בד"ץ</option>
+                <option value="חלבי">חלבי</option>
+                <option value="בשרי">בשרי</option>
+                <option value="פרווה">פרווה</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label class="filter-field-label" for="cuisineSelect">סגנון אוכל</label>
+              <select id="cuisineSelect" class="field-select" aria-label="סינון לפי סגנון אוכל">
+                <option value="">כל הסגנונות</option>
+                
+                <option value="מאפייה וקונדיטוריה">מאפייה וקונדיטוריה</option>
+                
+                <option value="פיצה ואיטלקי">פיצה ואיטלקי</option>
+                
+                <option value="בית קפה">בית קפה</option>
+                
+                <option value="המבורגר ובשרים">המבורגר ובשרים</option>
+                
+                <option value="שווארמה ופלאפל">שווארמה ופלאפל</option>
+                
+                <option value="כריכים ושניצל">כריכים ושניצל</option>
+                
+                <option value="גלידרייה וקינוחים">גלידרייה וקינוחים</option>
+                
+                <option value="חומוס">חומוס</option>
+                
+                <option value="סושי ואסייתי">סושי ואסייתי</option>
+                
+                <option value="דגים">דגים</option>
+                
+              </select>
+            </div>
+            <div class="filter-field">
+              <label class="filter-field-label" for="certKindSelect">סוג אימות</label>
+              <select id="certKindSelect" class="field-select" aria-label="סינון לפי סוג תעודה">
+                <option value="">כל סוגי האימות</option>
+                <option value="physical_photo">תעודה מצולמת בלבד</option>
+                <option value="physical_or_pdf">צילום תעודה או PDF רשמי</option>
+                <option value="digital_cert">תעודה דיגיטלית</option>
+              </select>
+            </div>
           </div>
 
           <div class="filter-controls-row">
             <div class="toggles-group">
               <label class="switch-label">
                 <input id="photoOnly" type="checkbox" />
-                צילום תעודה פיזית בלבד (86)
+                <span>הצג רק מקומות עם צילום תעודה פיזית (86)</span>
               </label>
               <label class="switch-label">
                 <input id="exactOnly" type="checkbox" />
-                מספר בית או GPS רשמי בלבד
+                <span>הצג רק מקומות במיקום מדויק על המפה</span>
               </label>
             </div>
-            <div id="liveSummary" class="live-summary"></div>
+            <div class="filter-drawer-actions">
+              <button type="button" class="btn-subtle" onclick="resetAllFilters()">איפוס</button>
+              <button type="button" id="closeFiltersBtn" class="btn-primary btn-sm">החל וסגור</button>
+            </div>
           </div>
         </div>
 
         <div class="mobile-view-switch">
-          <button type="button" class="mobile-pane-btn active" data-pane="map" onclick="setMobilePane('map')">תצוגת מפה</button>
-          <button type="button" class="mobile-pane-btn" data-pane="list" onclick="setMobilePane('list')">תצוגת רשימה</button>
+          <button type="button" class="mobile-pane-btn active" data-pane="map" onclick="setMobilePane('map')">מפה</button>
+          <button type="button" class="mobile-pane-btn" data-pane="list" onclick="setMobilePane('list')">רשימה</button>
         </div>
 
         <div id="splitWorkspace" class="split-workspace" data-mobile-view="map">
@@ -596,7 +736,7 @@
                   <line x1="2" y1="12" x2="5" y2="12"></line>
                   <line x1="19" y1="12" x2="22" y2="12"></line>
                 </svg>
-                <span>קרוב אליי</span>
+                <span>לידי</span>
               </button>
               <button type="button" id="mapBoundsBtn" class="map-chip-btn" aria-pressed="false">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -605,33 +745,41 @@
                   <path d="M20 15v4a1 1 0 0 1-1 1h-4"></path>
                   <path d="M9 20H5a1 1 0 0 1-1-1v-4"></path>
                 </svg>
-                <span>חפש באזור המפה</span>
+                <span>חפש באזור זה</span>
               </button>
             </div>
+
             <div class="map-style-switcher" role="group" aria-label="סגנון מפה">
               <button type="button" class="map-style-btn active" data-basemap="clean">נקייה</button>
               <button type="button" class="map-style-btn" data-basemap="light">בהירה</button>
               <button type="button" class="map-style-btn" data-basemap="osm">צבעונית</button>
               <button type="button" class="map-style-btn" data-basemap="satellite">לוויין</button>
             </div>
+
             <div class="map-legend" aria-label="מקרא סמני מפה">
-              <span><i class="legend-dot" style="background:#0F766E;"></i>בתוקף</span>
-              <span><i class="legend-dot" style="background:#5B21B6;"></i>צילום תעודה</span>
+              <span><i class="legend-dot" style="background:#0F766E;"></i>כשר בתוקף</span>
+              <span><i class="legend-dot" style="background:#5B21B6;"></i>תעודה מצולמת</span>
               <span><i class="legend-dot" style="background:#B45309;"></i>פג תוקף</span>
-              <span><i class="legend-dot" style="background:#475569;"></i>לא צוין</span>
+              <span><i class="legend-dot" style="background:#475569;"></i>מאומת ללא תאריך</span>
             </div>
           </div>
+
           <div class="list-pane">
             <div class="list-toolbar">
-              <span id="listCountLabel" class="list-count-label">טוען נתונים...</span>
+              <div class="list-count-stack">
+                <span id="listCountLabel" class="list-count-label">טוען מקומות...</span>
+                <span id="liveSummary" class="live-summary"></span>
+              </div>
               <select id="sortSelect" class="field-select sort-select" aria-label="מיון תוצאות">
-                <option value="default">מיון ברירת מחדל</option>
-                <option value="distance">קרוב אליי</option>
-                <option value="photo_first">צילום תעודה פיזית תחילה</option>
-                <option value="name_asc">לפי שם (א-ב)</option>
+                <option value="default">מיון מומלץ</option>
+                <option value="distance">הכי קרובים אליי</option>
+                <option value="photo_first">עם צילום תעודה תחילה</option>
+                <option value="name_asc">לפי א-ב</option>
               </select>
             </div>
+
             <div id="resultsList" class="list-scroll"></div>
+
             <div class="list-pagination">
               <button type="button" class="btn-subtle" id="prevPageBtn" onclick="changePage(-1)">הקודם</button>
               <span id="pageInfo"></span>
@@ -645,21 +793,23 @@
     <!-- View 2: Rabbinate Revocations -->
     <section id="view-revocations" class="view-panel">
       <div class="page-shell">
-        <h2 class="section-title">הסרות וביטולי כשרות</h2>
-        <p class="section-desc">רשימת עסקים והתרעות שהתפרסמו באתר הרבנות הראשית לישראל לצורך אימות לפני ביקור או הזמנה.</p>
+        <div class="page-intro">
+          <h2 class="section-title">אזהרות והסרות כשרות</h2>
+          <p class="section-desc">עדכונים ישירים מאגף הכשרות ברבנות הראשית לישראל על עסקים שכשרותם הוסרה או שמציגים עצמם ככשרים ללא תעודה בתוקף.</p>
+        </div>
         <div class="toolbar-inline">
-          <input id="revQ" class="field-input" type="text" placeholder="סנן לפי שם עסק, עיר או כתובת..." style="max-width: 420px;" />
+          <input id="revQ" class="field-input" type="text" placeholder="חפש שם עסק, עיר או כתובת..." style="max-width: 420px;" />
           <span id="revSummary" class="live-summary"></span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>עסק או מוסד</th>
-                <th>יישוב וכתובת</th>
+                <th>שם העסק</th>
+                <th>עיר וכתובת</th>
                 <th>גורם מפרסם</th>
                 <th>סטטוס</th>
-                <th>הודעה רשמית</th>
+                <th>מקור רשמי</th>
               </tr>
             </thead>
             <tbody id="revTableBody"></tbody>
@@ -671,33 +821,50 @@
     <!-- View 3: 143-Council Transparency Index -->
     <section id="view-councils" class="view-panel">
       <div class="page-shell">
-        <h2 class="section-title">מדד השקיפות של המועצות הדתיות</h2>
-        <p class="section-desc">מצב עדכון המאגרים של 143 מועצות דתיות ורשויות בפורטל המרכזי שירת הים.</p>
+        <div class="page-intro">
+          <h2 class="section-title">מדד שקיפות המועצות הדתיות</h2>
+          <p class="section-desc">תמונת מצב עדכנית של 143 מועצות דתיות ורשויות מקומיות במאגר הציבורי הארצי (שירת הים).</p>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-item">
+            <span class="kpi-num st-active">69</span>
+            <span class="kpi-label">מועצות פעילות ומעודכנות</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-num st-expired">72</span>
+            <span class="kpi-label">נתונים חלקיים או פגי תוקף</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-num st-revoked">1</span>
+            <span class="kpi-label">ללא נתונים במאגר הארצי</span>
+          </div>
+        </div>
 
         <div class="transparency-panel">
           
           <div class="bar-track" aria-label="פילוח מצב המועצות">
-            <div style="width:48.3%; background:#065F46;"></div>
-            <div style="width:50.3%; background:#92400E;"></div>
+            <div style="width:48.3%; background:#0F766E;"></div>
+            <div style="width:50.3%; background:#B45309;"></div>
             <div style="width:0.7%; background:#991B1B;"></div>
           </div>
           
           <div class="legend-row">
-            <span><i class="legend-dot" style="background:#065F46;"></i>פעיל ועדכני: 69</span>
-            <span><i class="legend-dot" style="background:#92400E;"></i>פג תוקף בלבד או חלקי: 72</span>
-            <span><i class="legend-dot" style="background:#991B1B;"></i>ללא נתונים במאגר: 1</span>
+            <span><i class="legend-dot" style="background:#0F766E;"></i>פעילה ומעודכנת (69)</span>
+            <span><i class="legend-dot" style="background:#B45309;"></i>חלקית או פג תוקף (72)</span>
+            <span><i class="legend-dot" style="background:#991B1B;"></i>ללא נתונים במאגר (1)</span>
             
             <span>רשומה כפולה באינדקס: 1</span>
             
-            <span>מועצות עם אפס רשומות פעילות: 73</span>
+            <span>ללא תעודות פעילות כלל: 73</span>
           </div>
           <div class="toolbar-inline" style="margin-bottom:0;">
-            <input id="councilQ" class="field-input" type="text" placeholder="חפש שם מועצה דתית..." style="max-width: 340px;" />
+            <input id="councilQ" class="field-input" type="text" placeholder="חפש מועצה דתית..." style="max-width: 340px;" />
             <select id="councilStatus" class="field-select" style="max-width: 260px;" aria-label="סינון לפי מצב מועצה">
-              <option value="">כל הסטטוסים</option>
-              <option value="complete_active">פעיל מלא</option>
-              <option value="partial">פג תוקף בלבד / חלקי</option>
-              <option value="unavailable">ללא נתונים במאגר</option>
+              <option value="">כל המצבים</option>
+              <option value="complete_active">פעילה ומעודכנת</option>
+              <option value="partial">חלקית / פג תוקף</option>
+              <option value="unavailable">ללא נתונים</option>
             </select>
           </div>
         </div>
@@ -706,10 +873,10 @@
           <table>
             <thead>
               <tr>
-                <th>מועצה דתית או רשות</th>
-                <th>מצב במאגר המרכזי</th>
-                <th>סך הכול עסקים</th>
-                <th>תעודות פעילות</th>
+                <th>מועצה דתית</th>
+                <th>מצב פרסום</th>
+                <th>סך העסקים</th>
+                <th>בתוקף</th>
                 <th>פגי תוקף</th>
               </tr>
             </thead>
@@ -722,43 +889,45 @@
     <!-- View 4: Developer API & Key Issuance -->
     <section id="view-api" class="view-panel">
       <div class="page-shell">
-        <h2 class="section-title">ממשק API ומפתחות גישה למפתחים</h2>
-        <p class="section-desc">הגלישה והבדיקה באתר פתוחות לציבור בחינם. שליפה תכנותית דרך ממשק REST API או ייצוא מרוכז מחייבת מפתח גישה אישי המונפק על ידי עילי קדרון.</p>
+        <div class="page-intro">
+          <h2 class="section-title">API פתוח למפתחים</h2>
+          <p class="section-desc">השימוש באתר חופשי לציבור. לצורך חיבור אפליקציות, אתרים ובוטים דרך REST API יש לבקש מפתח גישה אישי.</p>
+        </div>
 
         <div class="api-grid">
           <div class="surface-box">
-            <h3 class="sub-heading">בקשה להנפקת מפתח גישה אישי</h3>
-            <p class="section-desc" style="margin-bottom: 14px;">לאחר בדיקת פרטי הפרויקט יישלח אליך מפתח ייעודי למסלול קהילתי או מסחרי.</p>
+            <h3 class="sub-heading">בקשת מפתח גישה אישי</h3>
+            <p class="section-desc" style="margin-bottom: 14px;">הבקשות נבדקות פרטנית כדי לשמור על שימוש הוגן וייחוס לרשויות הכשרות.</p>
             <form id="keyRequestForm" class="form-stack">
               <div>
                 <label class="field-label" for="reqName">שם מלא</label>
                 <input id="reqName" class="field-input" type="text" required placeholder="שם המפתח או נציג החברה" />
               </div>
               <div>
-                <label class="field-label" for="reqEmail">דוא"ל לקבלת המפתח</label>
+                <label class="field-label" for="reqEmail">כתובת דוא"ל</label>
                 <input id="reqEmail" class="field-input" type="email" required placeholder="name@example.com" />
               </div>
               <div>
-                <label class="field-label" for="reqOrg">פרויקט או ארגון</label>
-                <input id="reqOrg" class="field-input" type="text" placeholder="שם האפליקציה או האתר" />
+                <label class="field-label" for="reqOrg">שם הפרויקט או הארגון</label>
+                <input id="reqOrg" class="field-input" type="text" placeholder="שם האפליקציה או המיזם" />
               </div>
               <div>
-                <label class="field-label" for="reqUrl">כתובת האתר או קישור לקוד</label>
+                <label class="field-label" for="reqUrl">קישור לאתר או ל-GitHub</label>
                 <input id="reqUrl" class="field-input" type="text" placeholder="https://example.com" />
               </div>
               <div>
-                <label class="field-label" for="reqVol">מסלול מבוקש והיקף בקשות</label>
+                <label class="field-label" for="reqVol">מסלול שימוש</label>
                 <select id="reqVol" class="field-select">
                   <option value="community">קהילתי / ללא מטרת רווח (עד 500 בקשות בשעה)</option>
-                  <option value="commercial">מסחרי / עסקי (לפי תיאום והרשאה)</option>
+                  <option value="commercial">מסחרי / עסקי (בתיאום מראש)</option>
                 </select>
               </div>
               <div>
-                <label class="field-label" for="reqUse">תיאור קצר של השימוש</label>
+                <label class="field-label" for="reqUse">במה הפרויקט עוסק?</label>
                 <textarea id="reqUse" class="field-textarea" rows="3" placeholder="איך יוצג המידע ועם איזה ייחוס לרשויות הכשרות"></textarea>
               </div>
               <div>
-                <button type="submit" class="btn-primary">שליחת בקשה למפתח API</button>
+                <button type="submit" class="btn-primary">בקשת מפתח API</button>
               </div>
             </form>
             <div id="keyRequestFeedback" class="form-feedback"></div>
@@ -770,22 +939,22 @@
               <li><code>GET /api/v1/stats</code><span>מדדי כיסוי וסטטיסטיקה</span></li>
               <li><code>GET /api/v1/restaurants?q=פיצה&amp;photo_only=1</code><span>חיפוש מסעדות ותעודות</span></li>
               <li><code>GET /api/v1/map?city=אילת&amp;exact_only=1</code><span>סמני מפה מאומתים</span></li>
-              <li><code>GET /api/v1/restaurants/&lt;master_id&gt;</code><span>פרטי מסעדה ומקורות</span></li>
-              <li><code>GET /api/v1/revocations</code><span>התרעות הסרת כשרות</span></li>
-              <li><code>GET /api/v1/councils</code><span>נתוני המועצות הדתיות</span></li>
+              <li><code>GET /api/v1/restaurants/&lt;master_id&gt;</code><span>פרטי עסק ומקורות אימות</span></li>
+              <li><code>GET /api/v1/revocations</code><span>אזהרות והסרות כשרות</span></li>
+              <li><code>GET /api/v1/councils</code><span>מדד המועצות הדתיות</span></li>
               <li><code>GET /api/v1/export</code><span>ייצוא JSON מסונן</span></li>
             </ul>
 
-            <label class="field-label" for="apiKeyInput">בדיקה חיה מול השרת (השאר ריק כדי לראות חסימת 401)</label>
+            <label class="field-label" for="apiKeyInput">בדיקה חיה מול השרת (השאר ריק לבדיקת חסימת 401)</label>
             <div class="toolbar-inline">
-              <input id="apiKeyInput" class="field-input" type="text" placeholder="הזן מפתח X-API-Key (אופציונלי)" style="flex:1; min-width:180px;" />
+              <input id="apiKeyInput" class="field-input" type="text" placeholder="מפתח X-API-Key (אופציונלי)" style="flex:1; min-width:180px;" />
               <select id="apiEndpointSelect" class="field-select ltr-field" style="max-width:210px;">
                 <option value="/api/v1/stats">/api/v1/stats</option>
                 <option value="/api/v1/restaurants?photo_only=1&amp;limit=3">/api/v1/restaurants</option>
                 <option value="/api/v1/map?photo_only=1&amp;limit=3">/api/v1/map</option>
                 <option value="/api/v1/export?limit=2">/api/v1/export</option>
               </select>
-              <button type="button" class="btn-primary" onclick="runApiTest()">הרץ בדיקה</button>
+              <button type="button" class="btn-primary" onclick="runApiTest()">שליחת בקשת בדיקה</button>
             </div>
 
             <pre id="apiLiveOutput" class="code-block">curl -H "X-API-Key: ksh_YOUR_KEY" https://kosher-il-api.ilaykid.workers.dev/api/v1/restaurants?limit=10</pre>
@@ -797,67 +966,73 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>קוד פתוח ברישיון MIT · מידע ציבורי בייחוס לרשות המנפיקה · מפה: OpenStreetMap ODbL</span>
-      <span>לפניות ומפתחות API: ilaykid@gmail.com</span>
+      <span>כשרות ישראל · מיזם ציבורי בקוד פתוח (MIT) · נתוני כשרות בייחוס לרשות המנפיקה · מפה: OpenStreetMap</span>
+      <span>יצירת קשר ובקשות API: ilaykid@gmail.com</span>
     </div>
   </footer>
 
   <dialog id="detailModal">
     <div class="modal-header">
-      <h3 id="modalTitle" class="sub-heading"></h3>
+      <div class="modal-title-group">
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <p id="modalSubtitle" class="modal-subtitle"></p>
+      </div>
       <button type="button" class="modal-close-btn" aria-label="סגירת חלון" onclick="closeDetailModal()">&times;</button>
     </div>
-    <div id="modalBody" class="biz-sub modal-body"></div>
 
-    <div id="communitySubmitBox" class="community-form-box" hidden>
-      <h4 class="sub-heading" style="font-size: 1rem; margin-bottom: 8px;">העלאת צילום תעודת כשרות או עדכון פרטים</h4>
-      <form id="communitySubmitForm" class="form-stack">
-        <div>
-          <label class="field-label" for="subRole">אני מדווח/ת בתור</label>
-          <select id="subRole" class="field-select">
-            <option value="customer">לקוח / גולש באתר</option>
-            <option value="owner">בעל/ת העסק</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label" for="subPhoto">צילום תעודת כשרות (דחיסה אוטומטית לפני שליחה)</label>
-          <input id="subPhoto" class="field-input" type="file" accept="image/*" />
-          <img id="subPhotoPreview" class="community-preview-img" hidden alt="תצוגה מקדימה של צילום התעודה" />
-        </div>
-        <div class="community-grid-2">
+    <div id="modalBody" class="modal-body-scroll">
+      <div id="modalContent"></div>
+
+      <div id="communitySubmitBox" class="community-form-box" hidden>
+        <h4 class="sub-heading" style="font-size: 1rem; margin-bottom: 8px;">הוספת צילום תעודה או עדכון פרטים</h4>
+        <form id="communitySubmitForm" class="form-stack">
           <div>
-            <label class="field-label" for="subValidUntil">תוקף תעודה (לדוגמה 2027-06-30)</label>
-            <input id="subValidUntil" class="field-input" type="text" placeholder="אופציונלי" />
+            <label class="field-label" for="subRole">אני מדווח/ת בתור</label>
+            <select id="subRole" class="field-select">
+              <option value="customer">סועד / מבקר במקום</option>
+              <option value="owner">בעל/ת העסק</option>
+            </select>
           </div>
           <div>
-            <label class="field-label" for="subPhone">טלפון העסק</label>
-            <input id="subPhone" class="field-input" type="text" placeholder="אופציונלי" />
+            <label class="field-label" for="subPhoto">צילום תעודת כשרות (נדחס אוטומטית לפני השליחה)</label>
+            <input id="subPhoto" class="field-input" type="file" accept="image/*" />
+            <img id="subPhotoPreview" class="community-preview-img" hidden alt="תצוגה מקדימה של צילום התעודה" />
           </div>
-        </div>
-        <div>
-          <label class="field-label" for="subHours">שעות פתיחה</label>
-          <input id="subHours" class="field-input" type="text" placeholder="לדוגמה: א-ה 09:00-22:00, ו 09:00-14:00" />
-        </div>
-        <div>
-          <label class="field-label" for="subNotes">הערות או פירוט העדכון</label>
-          <textarea id="subNotes" class="field-textarea" rows="2" placeholder="פירוט תיקון כתובת, רמת כשרות או שינוי"></textarea>
-        </div>
-        <div>
-          <label class="field-label" for="subContact">שם או טלפון/מייל לחזרה (אופציונלי)</label>
-          <input id="subContact" class="field-input" type="text" placeholder="לא חובה" />
-        </div>
-        <div>
-          <button type="submit" id="subSubmitBtn" class="btn-primary">שלח לאימות ופרסום</button>
-        </div>
-      </form>
-      <div id="communitySubmitFeedback" class="form-feedback"></div>
+          <div class="community-grid-2">
+            <div>
+              <label class="field-label" for="subValidUntil">תוקף התעודה</label>
+              <input id="subValidUntil" class="field-input" type="text" placeholder="לדוגמה: 2027-06-30" />
+            </div>
+            <div>
+              <label class="field-label" for="subPhone">טלפון</label>
+              <input id="subPhone" class="field-input" type="text" placeholder="אופציונלי" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="subHours">שעות פתיחה</label>
+            <input id="subHours" class="field-input" type="text" placeholder="לדוגמה: א-ה 09:00-22:00, ו 09:00-14:00" />
+          </div>
+          <div>
+            <label class="field-label" for="subNotes">הערה או תיקון</label>
+            <textarea id="subNotes" class="field-textarea" rows="2" placeholder="תיקון כתובת, רמת כשרות או פרטים נוספים"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="subContact">פרטי קשר לחזרה (לא חובה)</label>
+            <input id="subContact" class="field-input" type="text" placeholder="שם, טלפון או מייל" />
+          </div>
+          <div>
+            <button type="submit" id="subSubmitBtn" class="btn-primary">שליחה לאימות</button>
+          </div>
+        </form>
+        <div id="communitySubmitFeedback" class="form-feedback"></div>
+      </div>
     </div>
 
     <div class="modal-actions">
-      <button type="button" id="openSubmitBtn" class="btn-subtle">העלאת צילום תעודה / עדכון עסק</button>
-      <button type="button" id="copyLinkBtn" class="btn-subtle">העתק קישור לעסק</button>
-      <a id="reportErrorLink" class="btn-subtle" href="mailto:ilaykid@gmail.com">דווח במייל על טעות</a>
-      <button type="button" class="btn-primary" onclick="closeDetailModal()">סגירה</button>
+      <button type="button" id="openSubmitBtn" class="btn-subtle">הוספת צילום או עדכון</button>
+      <button type="button" id="copyLinkBtn" class="btn-subtle">שיתוף קישור</button>
+      <a id="reportErrorLink" class="btn-subtle" href="mailto:ilaykid@gmail.com">דיווח על טעות</a>
+      <button type="button" class="btn-primary modal-done-btn" onclick="closeDetailModal()">סגירה</button>
     </div>
   </dialog>
 
