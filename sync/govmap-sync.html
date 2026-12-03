@@ -648,18 +648,61 @@
         return false;
       }
 
-      function streetMatchesText(candText, streetVariants) {
-        const cand = normHe(candText);
-        if (!cand) return false;
-        const stop = new Set(['רחוב', 'שדרות', 'דרך', 'סמטת', 'כיכר', 'מרכז', 'מתחם']);
-        for (const sv of streetVariants) {
-          const toks = sv.split(' ').filter((w) => w.length >= 3 && !stop.has(w));
-          if (!toks.length) continue;
-          if (toks.length === 1) {
-            if (cand.includes(toks[0])) return true;
-          } else if (toks.every((t) => cand.includes(t))) {
-            return true;
+      function foldHe(s) {
+        return normHe(s)
+          .split(' ')
+          .filter(Boolean)
+          .map((w) => {
+            if (/^[\u0590-\u05ff]+$/.test(w) && w.length >= 4) {
+              let x = w.startsWith('ה') && w.length >= 4 ? w.slice(1) : w;
+              if (x.length >= 4) x = x[0] + x.slice(1).replace(/[יו]/g, '');
+              return x;
+            }
+            return w;
+          })
+          .join(' ');
+      }
+
+      function diceSim(a, b) {
+        if (!a || !b) return 0;
+        if (a === b) return 1;
+        if (a.length < 2 || b.length < 2) return 0;
+        const bigrams = new Map();
+        for (let i = 0; i < a.length - 1; i++) {
+          const g = a.slice(i, i + 2);
+          bigrams.set(g, (bigrams.get(g) || 0) + 1);
+        }
+        let hits = 0;
+        for (let i = 0; i < b.length - 1; i++) {
+          const g = b.slice(i, i + 2);
+          const cnt = bigrams.get(g) || 0;
+          if (cnt > 0) {
+            hits += 1;
+            bigrams.set(g, cnt - 1);
           }
+        }
+        return (2.0 * hits) / (a.length + b.length - 2);
+      }
+
+      function streetMatchesText(candText, streetVariants, city) {
+        const rawCand = String(candText || '').trim();
+        let candNoCity = normHe(rawCand);
+        const normCity = normHe(city || '');
+        if (normCity && candNoCity.endsWith(' ' + normCity)) {
+          candNoCity = candNoCity.slice(0, -(normCity.length + 1)).trim();
+        }
+        const candFolded = foldHe(candNoCity);
+        const candStreetOnly = foldHe(candNoCity.replace(/\s+\d{1,4}(?:\s*[א-ת])?\s*$/, '').trim());
+        if (!candFolded) return false;
+
+        const stop = new Set(['רחוב', 'שדרות', 'דרך', 'סמטת', 'כיכר', 'מרכז', 'מתחם', 'שכונת']);
+        for (const sv of streetVariants) {
+          const foldedSv = foldHe(sv);
+          const toks = foldedSv.split(' ').filter((w) => w.length >= 3 && !stop.has(w));
+          if (!toks.length) continue;
+          if (toks.every((t) => candFolded.includes(t))) return true;
+          if (toks.length >= 2 && toks.some((t) => t.length >= 4 && candFolded.includes(t))) return true;
+          if (diceSim(foldedSv, candStreetOnly) >= 0.65) return true;
         }
         return false;
       }
@@ -709,7 +752,7 @@
         const validAddrs = list.filter((r) =>
           String(r.type || '').toLowerCase() === 'address' &&
           cityMatchesText(r.text, item.city, item.norm_city) &&
-          streetMatchesText(r.text, stVars)
+          streetMatchesText(r.text, stVars, item.city)
         );
         if (hn && hn > 0) {
           for (const r of validAddrs) {
@@ -720,7 +763,7 @@
             }
           }
           let best = null;
-          let bestDiff = 7;
+          let bestDiff = 11;
           for (const r of validAddrs) {
             const candHn = extractHouseNumFromText(r.text, item.city);
             if (candHn != null && candHn > 0) {
@@ -773,7 +816,7 @@
             const hit3 = list3.find((r) => {
               if (String(r.type || '').toLowerCase() !== 'address') return false;
               if (!cityMatchesText(r.text, item.city, item.norm_city)) return false;
-              if (!streetMatchesText(r.text, stVars)) return false;
+              if (!streetMatchesText(r.text, stVars, item.city)) return false;
               return extractHouseNumFromText(r.text, item.city) === nhn;
             });
             if (hit3) {
@@ -905,6 +948,7 @@
       async function runBatchLoop() {
         const token = sessionStorage.getItem(TOKEN_KEY) || tokenInput.value.trim();
         const delayMs = Math.max(0, Number(delayInput.value || 0));
+        const queryCache = new Map();
         while (currentIdx < currentQueue.length) {
           if (isPaused) {
             runStatus.textContent = `מושהה (${currentIdx} מתוך ${currentQueue.length}).`;
@@ -912,8 +956,17 @@
             return;
           }
           const item = currentQueue[currentIdx];
+          const cacheKey = `${item.city}|${item.street_clean || ''}|${item.house_number ?? ''}|${item.query}`;
           try {
-            const res = await queryOne(item, token);
+            let res;
+            let fromCache = false;
+            if (queryCache.has(cacheKey)) {
+              res = queryCache.get(cacheKey);
+              fromCache = true;
+            } else {
+              res = await queryOne(item, token);
+              queryCache.set(cacheKey, res || null);
+            }
             if (res && res.lat && res.lon) {
               const entry = {
                 master_id: item.master_id,
@@ -939,6 +992,13 @@
               saveSingleMissed(item.master_id);
               runMissedCount += 1;
               appendTableRow(item, null, null);
+            }
+            if (fromCache) {
+              currentIdx += 1;
+              const pct = currentQueue.length ? Math.round((currentIdx / currentQueue.length) * 100) : 100;
+              progressBar.style.width = pct + '%';
+              runStatus.textContent = `עובד... ${currentIdx} / ${currentQueue.length} (${pct}%) | מדויק: ${runExactCount}, בית שכן: ${runNeighborCount}, לא נמצא: ${runMissedCount}`;
+              continue;
             }
           } catch (err) {
             saveSingleMissed(item.master_id);
