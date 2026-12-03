@@ -885,6 +885,32 @@
         refreshButtons();
       }
 
+      startBtn.addEventListener('click', () => {
+        currentQueue = buildQueue();
+        currentIdx = 0;
+        if (!currentQueue.length) {
+          runStatus.textContent = 'אין רשומות שטרם נבדקו לפי הפילטר הנוכחי.';
+          return;
+        }
+        isRunning = true;
+        isPaused = false;
+        progressBar.style.width = '0%';
+        refreshButtons();
+        runBatchLoop();
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        isPaused = true;
+        refreshButtons();
+      });
+
+      resumeBtn.addEventListener('click', () => {
+        if (!isRunning || !isPaused) return;
+        isPaused = false;
+        refreshButtons();
+        runBatchLoop();
+      });
+
       retryMissedBtn.addEventListener('click', () => {
         missedIds = {};
         localStorage.removeItem(MISSED_KEY);
