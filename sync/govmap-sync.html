@@ -280,6 +280,12 @@
         </table>
       </div>
     </section>
+
+    <section id="dumpPanel" class="sync-card" style="display:none;">
+      <div id="dumpMeta" class="status-line"></div>
+      <div id="dumpChunks"></div>
+      <pre id="missedDump" style="display:none;"></pre>
+    </section>
   </div>
 
   <script>
@@ -1313,6 +1319,30 @@
           connStatus.textContent = 'שגיאה בקריאת הקובץ: ' + err.message;
         }
       });
+
+      if (urlParams.get('dump') === '1') {
+        const dumpPanel = document.getElementById('dumpPanel');
+        const dumpMeta = document.getElementById('dumpMeta');
+        const dumpChunks = document.getElementById('dumpChunks');
+        const missedDump = document.getElementById('missedDump');
+        const latestSaved = loadJsonStorage(STORAGE_KEY, {});
+        const latestMissed = loadJsonStorage(MISSED_KEY, {});
+        const rows = Object.values(latestSaved).filter((r) => r && r.lat && r.lon);
+        const chunkSize = 100;
+        let numChunks = 0;
+        for (let i = 0; i < rows.length; i += chunkSize) {
+          const pre = document.createElement('pre');
+          pre.className = 'json-chunk';
+          pre.setAttribute('data-chunk', String(numChunks));
+          pre.style.cssText = 'max-height:120px;overflow:auto;font-size:11px;direction:ltr;';
+          pre.textContent = JSON.stringify(rows.slice(i, i + chunkSize));
+          dumpChunks.appendChild(pre);
+          numChunks += 1;
+        }
+        missedDump.textContent = JSON.stringify(Object.keys(latestMissed));
+        dumpMeta.textContent = `READY:${rows.length}:${numChunks}:${Object.keys(latestMissed).length}`;
+        dumpPanel.style.display = 'block';
+      }
 
       fetch('./data/govmap_targets.json')
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
