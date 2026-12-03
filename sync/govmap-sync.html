@@ -210,6 +210,9 @@
         <div class="kpi-box"><div class="kpi-label">ללא מיקום (none)</div><div class="kpi-val" id="kpiNone">—</div></div>
         <div class="kpi-box"><div class="kpi-label">כולל מספר בית</div><div class="kpi-val" id="kpiHouseNum">—</div></div>
         <div class="kpi-box"><div class="kpi-label">נשלפו בהצלחה (שמור מקומית)</div><div class="kpi-val" id="kpiDone">0</div></div>
+        <div class="kpi-box"><div class="kpi-label">הצליחו מדויק (ריצה)</div><div class="kpi-val" id="kpiExactRun">0</div></div>
+        <div class="kpi-box"><div class="kpi-label">הצליחו בית שכן (ריצה)</div><div class="kpi-val" id="kpiNeighborRun">0</div></div>
+        <div class="kpi-box"><div class="kpi-label">לא נמצאו (ריצה)</div><div class="kpi-val" id="kpiMissedRun">0</div></div>
       </div>
     </section>
 
@@ -245,6 +248,7 @@
         <button id="pauseBtn" class="sync-btn warn" type="button" disabled>השהה</button>
         <button id="resumeBtn" class="sync-btn primary" type="button" disabled>המשך</button>
         <button id="exportBtn" class="sync-btn primary" type="button">ייצא govmap_results.json</button>
+        <button id="retryMissedBtn" class="sync-btn" type="button">נסה שוב נכשלים (<span id="missedCountBadge">0</span>)</button>
         <button id="clearBtn" class="sync-btn danger" type="button">נקה התקדמות שמורה</button>
       </div>
 
@@ -273,16 +277,21 @@
   <script>
     (function () {
       const STORAGE_KEY = 'kosher_govmap_results_v1';
+      const MISSED_KEY = 'kosher_govmap_missed_v1';
       const TOKEN_KEY = 'govmap_api_token';
 
       let targetsData = [];
-      let savedResults = loadSavedResults();
+      let savedResults = loadJsonStorage(STORAGE_KEY, {});
+      let missedIds = loadJsonStorage(MISSED_KEY, {});
       let govmapReady = false;
       let mapInitialized = false;
       let isRunning = false;
       let isPaused = false;
       let currentQueue = [];
       let currentIdx = 0;
+      let runExactCount = 0;
+      let runNeighborCount = 0;
+      let runMissedCount = 0;
 
       const tokenInput = document.getElementById('tokenInput');
       const modeSelect = document.getElementById('modeSelect');
@@ -293,6 +302,7 @@
       const pauseBtn = document.getElementById('pauseBtn');
       const resumeBtn = document.getElementById('resumeBtn');
       const exportBtn = document.getElementById('exportBtn');
+      const retryMissedBtn = document.getElementById('retryMissedBtn');
       const clearBtn = document.getElementById('clearBtn');
       const typeFilter = document.getElementById('typeFilter');
       const cityFilter = document.getElementById('cityFilter');
@@ -306,18 +316,19 @@
       const storedToken = sessionStorage.getItem(TOKEN_KEY) || '';
       if (storedToken) tokenInput.value = storedToken;
 
-      function loadSavedResults() {
+      function loadJsonStorage(key, fallback) {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : {};
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
         } catch (e) {
-          return {};
+          return fallback;
         }
       }
 
       function persistResults() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(savedResults));
+          localStorage.setItem(MISSED_KEY, JSON.stringify(missedIds));
         } catch (e) {
           console.warn('localStorage save warning:', e);
         }
@@ -450,7 +461,12 @@
 
       function updateKpis() {
         const validCount = Object.values(savedResults).filter((r) => r && r.lat && r.lon).length;
+        const missedCount = Object.keys(missedIds).length;
         document.getElementById('kpiDone').textContent = String(validCount);
+        document.getElementById('kpiExactRun').textContent = String(runExactCount);
+        document.getElementById('kpiNeighborRun').textContent = String(runNeighborCount);
+        document.getElementById('kpiMissedRun').textContent = String(runMissedCount);
+        document.getElementById('missedCountBadge').textContent = String(missedCount);
       }
 
       function refreshButtons() {
@@ -537,32 +553,170 @@
         mapInitialized = true;
       }
 
-      async function lookupWithSearch(item, token) {
-        if (typeof window.govmap.search !== 'function') return null;
-        const resp = await window.govmap.search({
-          searchText: item.query,
-          language: 'he',
-          maxResults: 3,
-          isAccurate: true,
-          apiKey: token,
-        });
-        const list = (resp && Array.isArray(resp.results)) ? resp.results : [];
-        if (!list.length) return null;
-        const preferred = list.find((r) => String(r.type || '').toLowerCase() === 'address') || list[0];
-        const pt = parseWktPoint(preferred.centroid) || (preferred.x != null ? { x: preferred.x, y: preferred.y } : null);
+      function normHe(s) {
+        return String(s || '')
+          .replace(/[\u0591-\u05C7]/g, '')
+          .replace(/["״”“׳’‘'`.,\-–—/\\()]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      function buildStreetVariants(streetRaw) {
+        let base = normHe(streetRaw)
+          .replace(/^(?:שד|שדרת)\s+/, 'שדרות ')
+          .replace(/^רח\s+/, 'רחוב ')
+          .trim();
+        const out = [];
+        function add(v) {
+          v = String(v || '').trim();
+          if (v.length >= 2 && !out.includes(v)) out.push(v);
+        }
+        add(base);
+        const stripped = base.replace(/^(?:שדרות|רחוב|דרך|סמטת|סמטה|כיכר)\s+/, '').trim();
+        add(stripped);
+        const words = stripped.split(' ').filter(Boolean);
+        if (words.length === 2 && words[0].length >= 2 && words[1].length >= 2) {
+          add(words[1] + ' ' + words[0]);
+        } else if (words.length >= 3) {
+          // Drop trailing given name or prefix fallback e.g. "בן פורת מרדכי" -> "בן פורת" / "פורת מרדכי"
+          add(words.slice(0, 2).join(' '));
+          add(words.slice(1).join(' '));
+        }
+        return out;
+      }
+
+      function cityMatchesText(candText, city, normCity) {
+        const cand = normHe(candText);
+        if (!cand) return false;
+        const seeds = [city, normCity].filter(Boolean).map(normHe);
+        const variants = new Set();
+        for (const s of seeds) {
+          variants.add(s);
+          if (s.includes('קרית ')) variants.add(s.replace('קרית ', 'קריית '));
+          if (s.includes('קריית ')) variants.add(s.replace('קריית ', 'קרית '));
+          if (s.includes('תקוה')) variants.add(s.replace('תקוה', 'תקווה'));
+          if (s.includes('תקווה')) variants.add(s.replace('תקווה', 'תקוה'));
+          if (s.startsWith('תל אביב')) variants.add('תל אביב');
+        }
+        for (const v of variants) {
+          if (v && cand.includes(v)) return true;
+        }
+        return false;
+      }
+
+      function streetMatchesText(candText, streetVariants) {
+        const cand = normHe(candText);
+        if (!cand) return false;
+        const stop = new Set(['רחוב', 'שדרות', 'דרך', 'סמטת', 'כיכר', 'מרכז', 'מתחם']);
+        for (const sv of streetVariants) {
+          const toks = sv.split(' ').filter((w) => w.length >= 3 && !stop.has(w));
+          if (!toks.length) continue;
+          if (toks.length === 1) {
+            if (cand.includes(toks[0])) return true;
+          } else if (toks.every((t) => cand.includes(t))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function extractGovSearchResult(r, neighborOffset, usedQuery) {
+        const pt = parseWktPoint(r.centroid) || (r.x != null ? { x: r.x, y: r.y } : null);
         if (!pt) return null;
         const norm = normalizeCoords(pt.x, pt.y);
         if (!norm) return null;
+        const rtype = String(r.type || '').toLowerCase();
         return {
           method: 'search',
           x: norm.x,
           y: norm.y,
           lat: norm.lat,
           lon: norm.lon,
-          result_type: String(preferred.type || '').toLowerCase(),
-          result_code: String(preferred.type || '').toLowerCase() === 'address' ? 1 : 2,
-          text: preferred.text || '',
+          result_type: rtype,
+          result_code: rtype === 'address' ? 1 : 2,
+          text: r.text || '',
+          used_query: usedQuery,
+          neighbor_offset: neighborOffset,
         };
+      }
+
+      async function runGovSearch(searchText, isAccurate, maxResults, token) {
+        const resp = await window.govmap.search({
+          searchText: searchText,
+          language: 'he',
+          maxResults: maxResults,
+          isAccurate: isAccurate,
+          apiKey: token,
+        });
+        return (resp && Array.isArray(resp.results)) ? resp.results : [];
+      }
+
+      async function lookupWithSearch(item, token) {
+        if (typeof window.govmap.search !== 'function') return null;
+
+        const baseStreet = item.street_clean || String(item.address || '').replace(/\s+\d{1,4}.*$/, '').trim();
+        const stVars = buildStreetVariants(baseStreet);
+        const hn = item.house_number != null ? Number(item.house_number) : null;
+
+        // Pass 1: Exact query with isAccurate: true
+        const q1 = (stVars.length && hn) ? `${stVars[0]} ${hn} ${item.city}` : item.query.replace(/,/g, ' ');
+        const list1 = await runGovSearch(q1, true, 5, token);
+        const addr1 = list1.find((r) => String(r.type || '').toLowerCase() === 'address' && cityMatchesText(r.text, item.city, item.norm_city))
+          || list1.find((r) => cityMatchesText(r.text, item.city, item.norm_city));
+        if (addr1) {
+          const parsed = extractGovSearchResult(addr1, null, q1);
+          if (parsed) return parsed;
+        }
+
+        // Pass 2: Street variants with exact house number & isAccurate: false
+        if (hn && stVars.length) {
+          const hnRe = new RegExp(`(?:^|\\s)${hn}(?:\\s|$|[א-ת])`);
+          for (const sv of stVars) {
+            const q2 = `${sv} ${hn} ${item.city}`;
+            const list2 = await runGovSearch(q2, false, 6, token);
+            const validAddrs = list2.filter((r) =>
+              String(r.type || '').toLowerCase() === 'address' &&
+              cityMatchesText(r.text, item.city, item.norm_city) &&
+              streetMatchesText(r.text, stVars)
+            );
+            const exactNum = validAddrs.find((r) => hnRe.test(String(r.text || '')));
+            if (exactNum) {
+              const parsed = extractGovSearchResult(exactNum, null, q2);
+              if (parsed) return parsed;
+            }
+            if (validAddrs.length) {
+              const parsed = extractGovSearchResult(validAddrs[0], null, q2);
+              if (parsed) return parsed;
+            }
+          }
+        }
+
+        // Pass 3: Neighboring house numbers [2, -2, 1, -1, 4, -4, 6, -6] on same street
+        if (hn && hn > 0 && stVars.length) {
+          const offsets = [2, -2, 1, -1, 4, -4, 6, -6];
+          const primarySv = stVars[0];
+          for (const offset of offsets) {
+            const nhn = hn + offset;
+            if (nhn <= 0) continue;
+            const q3 = `${primarySv} ${nhn} ${item.city}`;
+            await new Promise((r) => setTimeout(r, 60));
+            const list3 = await runGovSearch(q3, false, 5, token);
+            const nhnRe = new RegExp(`(?:^|\\s)${nhn}(?:\\s|$|[א-ת])`);
+            const hit3 = list3.find((r) =>
+              String(r.type || '').toLowerCase() === 'address' &&
+              cityMatchesText(r.text, item.city, item.norm_city) &&
+              streetMatchesText(r.text, stVars) &&
+              nhnRe.test(String(r.text || ''))
+            );
+            if (hit3) {
+              const parsed = extractGovSearchResult(hit3, offset, q3);
+              if (parsed) return parsed;
+            }
+          }
+        }
+
+        return null;
       }
 
       async function lookupWithGeocode(item, token) {
@@ -617,10 +771,16 @@
         let coordsText = '—';
         let deltaText = '—';
         let linkHtml = '—';
+        const usedQuery = (res && res.used_query) ? res.used_query : item.query;
 
         if (res && res.lat && res.lon) {
-          const isHouse = res.result_type === 'address' || res.result_code === 1;
-          badgeHtml = `<span class="badge ${isHouse ? 'ok' : 'mid'}">${escapeHtml(res.result_type || ('code ' + res.result_code))}</span> ${escapeHtml(res.text)}`;
+          const isNeighbor = res.neighbor_offset != null;
+          const isHouse = (res.result_type === 'address' || res.result_code === 1) && !isNeighbor;
+          const sign = isNeighbor && res.neighbor_offset > 0 ? '+' : '';
+          const tagLabel = isNeighbor
+            ? `בית שכן (${sign}${res.neighbor_offset})`
+            : (res.result_type || ('code ' + res.result_code));
+          badgeHtml = `<span class="badge ${isHouse ? 'ok' : 'mid'}">${escapeHtml(tagLabel)}</span> ${escapeHtml(res.text)}`;
           coordsText = `<span dir="ltr">${res.lat}, ${res.lon}</span>`;
           if (item.current_lat != null && item.current_lon != null) {
             const km = haversineKm(item.current_lat, item.current_lon, res.lat, res.lon);
@@ -636,7 +796,7 @@
         tr.innerHTML = `
           <td><strong>${escapeHtml(item.name)}</strong></td>
           <td>${escapeHtml(item.city)} · ${escapeHtml(item.address)}<br><small style="color:var(--muted)">${escapeHtml(item.current_precision)}</small></td>
-          <td><code>${escapeHtml(item.query)}</code></td>
+          <td><code>${escapeHtml(usedQuery)}</code></td>
           <td>${badgeHtml}</td>
           <td>${coordsText}</td>
           <td>${deltaText}</td>
@@ -655,6 +815,7 @@
         const limit = Number(batchSizeSelect.value || 20);
         const filtered = targetsData.filter((t) => {
           if (savedResults[t.master_id]) return false;
+          if (missedIds[t.master_id]) return false;
           if (tf !== 'all' && t.current_precision !== tf) return false;
           if (cf && t.city !== cf) return false;
           if (hnOnly && !t.has_house_number) return false;
@@ -676,11 +837,13 @@
           try {
             const res = await queryOne(item, token);
             if (res && res.lat && res.lon) {
+              delete missedIds[item.master_id];
               savedResults[item.master_id] = {
                 master_id: item.master_id,
                 city: item.city,
-                query: item.query,
+                query: res.used_query || item.query,
                 has_house_number: item.has_house_number,
+                neighbor_offset: res.neighbor_offset ?? null,
                 current_lat: item.current_lat,
                 current_lon: item.current_lon,
                 X: res.x,
@@ -691,59 +854,53 @@
                 result_type: res.result_type,
                 matched: res.text,
               };
+              if (res.neighbor_offset != null) runNeighborCount += 1;
+              else runExactCount += 1;
               persistResults();
               appendTableRow(item, res, null);
             } else {
+              missedIds[item.master_id] = true;
+              runMissedCount += 1;
+              persistResults();
               appendTableRow(item, null, null);
             }
           } catch (err) {
+            missedIds[item.master_id] = true;
+            runMissedCount += 1;
+            persistResults();
             appendTableRow(item, null, err && err.message ? err.message : String(err));
           }
 
           currentIdx += 1;
           const pct = currentQueue.length ? Math.round((currentIdx / currentQueue.length) * 100) : 100;
           progressBar.style.width = pct + '%';
-          runStatus.textContent = `עובד... ${currentIdx} / ${currentQueue.length} (${pct}%)`;
+          runStatus.textContent = `עובד... ${currentIdx} / ${currentQueue.length} (${pct}%) | מדויק: ${runExactCount}, בית שכן: ${runNeighborCount}, לא נמצא: ${runMissedCount}`;
           if (currentIdx < currentQueue.length) {
             await new Promise((r) => setTimeout(r, delayMs));
           }
         }
         isRunning = false;
         isPaused = false;
-        runStatus.textContent = `האצווה הסתיימה (${currentQueue.length} נבדקו). אפשר ללחוץ "ייצא govmap_results.json" ולהעביר לייבוא.`;
+        runStatus.textContent = `האצווה הסתיימה (${currentQueue.length} נבדקו — מדויק: ${runExactCount}, בית שכן: ${runNeighborCount}, לא נמצא: ${runMissedCount}).`;
         refreshButtons();
       }
 
-      startBtn.addEventListener('click', () => {
-        currentQueue = buildQueue();
-        currentIdx = 0;
-        if (!currentQueue.length) {
-          runStatus.textContent = 'אין רשומות שטרם נבדקו לפי הפילטר הנוכחי.';
-          return;
-        }
-        isRunning = true;
-        isPaused = false;
-        progressBar.style.width = '0%';
-        refreshButtons();
-        runBatchLoop();
-      });
-
-      pauseBtn.addEventListener('click', () => {
-        isPaused = true;
-        refreshButtons();
-      });
-
-      resumeBtn.addEventListener('click', () => {
-        if (!isRunning || !isPaused) return;
-        isPaused = false;
-        refreshButtons();
-        runBatchLoop();
+      retryMissedBtn.addEventListener('click', () => {
+        missedIds = {};
+        localStorage.removeItem(MISSED_KEY);
+        updateKpis();
+        runStatus.textContent = 'רשימת הנכשלים אופסה — אפשר להפעיל שוב שליפה עליהם עם השדרוג החדש.';
       });
 
       clearBtn.addEventListener('click', () => {
         if (!confirm('למחוק את כל תוצאות GovMap השמורות בזיכרון הדפדפן?')) return;
         savedResults = {};
+        missedIds = {};
+        runExactCount = 0;
+        runNeighborCount = 0;
+        runMissedCount = 0;
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(MISSED_KEY);
         resultsBody.innerHTML = '';
         progressBar.style.width = '0%';
         updateKpis();
