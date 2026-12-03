@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>כשרות ישראל · אימות והעשרת כתובות מול GovMap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/app.css" />
+  <style>
+    body {
+      overflow: auto;
+      background: var(--bg);
+      color: var(--ink, #0B1F33);
+      min-height: 100vh;
+    }
+    .sync-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sync-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(11, 31, 51, 0.04);
+    }
+    .sync-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sync-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .sync-input, .sync-select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border, #DCE4E0);
+      background: var(--surface, #FFFFFF);
+      color: var(--ink, #0B1F33);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .sync-input.token {
+      flex: 1 1 280px;
+      min-width: 220px;
+      direction: ltr;
+    }
+    .sync-btn {
+      border: 1px solid var(--border, #DCE4E0);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface, #FFFFFF);
+      color: var(--ink, #0B1F33);
+      transition: background 0.15s ease;
+    }
+    .sync-btn:hover:not(:disabled) { background: #f1f5f9; }
+    .sync-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sync-btn.primary { background: var(--accent, #0F766E); border-color: var(--accent, #0F766E); color: #fff; }
+    .sync-btn.primary:hover:not(:disabled) { filter: brightness(0.95); }
+    .sync-btn.good { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .sync-btn.warn { background: #b45309; border-color: #b45309; color: #fff; }
+    .sync-btn.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .status-line {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #0f766e;
+      transition: width 0.2s ease;
+    }
+    #govmapWrap {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+    }
+    #govmapContainer {
+      width: 100%;
+      height: 220px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+    table.sync-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.sync-table th, table.sync-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+    }
+    table.sync-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.mid { background: #fef3c7; color: #92400e; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
+    .gmaps-link {
+      color: var(--accent, #0F766E);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .gmaps-link:hover { text-decoration: underline; }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="sync-shell">
+    <section class="sync-card">
+      <div class="sync-head">
+        <div>
+          <h1 style="margin:0; font-size:22px;">כלי אימות והעשרת כתובות מול GovMap</h1>
+          <p style="margin:4px 0 0; color:var(--muted); font-size:14px;">
+            שליפה בצד הלקוח מהדומיין המאושר בלבד, המרת ITM ל-WGS84 וייצוא קובץ <code>govmap_results.json</code> לייבוא מאומת.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="./" class="sync-btn" style="text-decoration:none;">חזרה למפה</a>
+          <a href="./admin.html" class="sync-btn" style="text-decoration:none;">ניהול דיווחים</a>
+        </div>
+      </div>
+
+      <div class="sync-row">
+        <input id="tokenInput" class="sync-input token" type="password" placeholder="הדבק כאן GovMap API Token (נשמר ב-sessionStorage בלבד)" autocomplete="off" />
+        <select id="modeSelect" class="sync-select" title="שיטת שאילתה">
+          <option value="auto">אוטומטי (search וגיבוי geocode)</option>
+          <option value="search">govmap.search בלבד (מהיר, ללא מפה)</option>
+          <option value="geocode">govmap.geocode בלבד (מפת GovMap)</option>
+        </select>
+        <button id="connectBtn" class="sync-btn primary" type="button">התחבר ל-GovMap</button>
+        <label class="sync-btn" style="display:inline-flex; align-items:center; gap:6px;">
+          <span>טעינת קובץ יעדים ידנית</span>
+          <input id="manualFileInput" type="file" accept=".json,application/json" style="display:none;" />
+        </label>
+      </div>
+      <div id="connStatus" class="status-line">ממתין לטעינת <code>govmap_targets.json</code> והזנת טוקן מהדומיין המאושר.</div>
+
+      <div id="govmapWrap">
+        <div id="govmapContainer"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">סה&quot;כ יעדים בקובץ</div><div class="kpi-val" id="kpiTotal">—</div></div>
+        <div class="kpi-box"><div class="kpi-label">ברמת רחוב (osm_street)</div><div class="kpi-val" id="kpiStreet">—</div></div>
+        <div class="kpi-box"><div class="kpi-label">ללא מיקום (none)</div><div class="kpi-val" id="kpiNone">—</div></div>
+        <div class="kpi-box"><div class="kpi-label">כולל מספר בית</div><div class="kpi-val" id="kpiHouseNum">—</div></div>
+        <div class="kpi-box"><div class="kpi-label">נשלפו בהצלחה (שמור מקומית)</div><div class="kpi-val" id="kpiDone">0</div></div>
+      </div>
+    </section>
+
+    <section class="sync-card">
+      <div class="sync-row" style="margin-top:0;">
+        <select id="typeFilter" class="sync-select">
+          <option value="all">כל הסוגים החסרים</option>
+          <option value="osm_street">osm_street בלבד</option>
+          <option value="none">חסרי מיקום (none) בלבד</option>
+          <option value="osm_village">יישובים כפריים (osm_village)</option>
+        </select>
+        <select id="cityFilter" class="sync-select">
+          <option value="">כל הערים</option>
+        </select>
+        <label class="check-label">
+          <input id="houseNumOnly" type="checkbox" checked />
+          <span>עם מספר בית בלבד</span>
+        </label>
+        <select id="batchSizeSelect" class="sync-select">
+          <option value="20" selected>אצווה: 20 (מומלץ לבדיקה)</option>
+          <option value="100">אצווה: 100</option>
+          <option value="500">אצווה: 500</option>
+          <option value="999999">אצווה: הכול</option>
+        </select>
+        <label class="check-label">
+          <span>השהיה (ms):</span>
+          <input id="delayInput" class="sync-input" type="number" min="100" max="5000" step="50" value="250" style="width:82px;" />
+        </label>
+      </div>
+
+      <div class="sync-row">
+        <button id="startBtn" class="sync-btn good" type="button" disabled>התחל שליפה</button>
+        <button id="pauseBtn" class="sync-btn warn" type="button" disabled>השהה</button>
+        <button id="resumeBtn" class="sync-btn primary" type="button" disabled>המשך</button>
+        <button id="exportBtn" class="sync-btn primary" type="button">ייצא govmap_results.json</button>
+        <button id="clearBtn" class="sync-btn danger" type="button">נקה התקדמות שמורה</button>
+      </div>
+
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="runStatus" class="status-line">מוכן.</div>
+
+      <div class="table-wrap">
+        <table class="sync-table">
+          <thead>
+            <tr>
+              <th>עסק</th>
+              <th>עיר וכתובת</th>
+              <th>שאילתה שנשלחה</th>
+              <th>תשובת GovMap</th>
+              <th>קואורדינטות WGS84</th>
+              <th>שינוי ממיקום קודם</th>
+              <th>בדיקה במפה</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'kosher_govmap_results_v1';
+      const TOKEN_KEY = 'govmap_api_token';
+
+      let targetsData = [];
+      let savedResults = loadSavedResults();
+      let govmapReady = false;
+      let mapInitialized = false;
+      let isRunning = false;
+      let isPaused = false;
+      let currentQueue = [];
+      let currentIdx = 0;
+
+      const tokenInput = document.getElementById('tokenInput');
+      const modeSelect = document.getElementById('modeSelect');
+      const connectBtn = document.getElementById('connectBtn');
+      const manualFileInput = document.getElementById('manualFileInput');
+      const connStatus = document.getElementById('connStatus');
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const resumeBtn = document.getElementById('resumeBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const typeFilter = document.getElementById('typeFilter');
+      const cityFilter = document.getElementById('cityFilter');
+      const houseNumOnly = document.getElementById('houseNumOnly');
+      const batchSizeSelect = document.getElementById('batchSizeSelect');
+      const delayInput = document.getElementById('delayInput');
+      const progressBar = document.getElementById('progressBar');
+      const runStatus = document.getElementById('runStatus');
+      const resultsBody = document.getElementById('resultsBody');
+
+      const storedToken = sessionStorage.getItem(TOKEN_KEY) || '';
+      if (storedToken) tokenInput.value = storedToken;
+
+      function loadSavedResults() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function persistResults() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(savedResults));
+        } catch (e) {
+          console.warn('localStorage save warning:', e);
+        }
+        updateKpis();
+      }
+
+      // Exact EPSG:2039 (ITM) -> WGS84 conversion matching pipeline/govmap_geocoder.py
+      function itmToWgs84(x, y) {
+        const a = 6378137.0;
+        const f = 1.0 / 298.257222101;
+        const e2 = 2.0 * f - f * f;
+        const e1 = (1.0 - Math.sqrt(1.0 - e2)) / (1.0 + Math.sqrt(1.0 - e2));
+        const ep2 = e2 / (1.0 - e2);
+        const lat0 = (31.73439361111111 * Math.PI) / 180.0;
+        const lon0 = (35.20451694444444 * Math.PI) / 180.0;
+        const k0 = 1.0000067;
+        const fe = 219529.584;
+        const fn = 626907.390;
+
+        function arc(phi) {
+          const e4 = e2 * e2;
+          const e6 = e4 * e2;
+          return a * (
+            (1.0 - e2 / 4.0 - 3.0 * e4 / 64.0 - 5.0 * e6 / 256.0) * phi -
+            (3.0 * e2 / 8.0 + 3.0 * e4 / 32.0 + 45.0 * e6 / 1024.0) * Math.sin(2.0 * phi) +
+            (15.0 * e4 / 256.0 + 45.0 * e6 / 1024.0) * Math.sin(4.0 * phi) -
+            (35.0 * e6 / 3072.0) * Math.sin(6.0 * phi)
+          );
+        }
+
+        const m0 = arc(lat0);
+        const m = m0 + (Number(y) - fn) / k0;
+        const mu = m / (a * (1.0 - e2 / 4.0 - (3.0 * e2 * e2) / 64.0 - (5.0 * Math.pow(e2, 3)) / 256.0));
+        const phi1 =
+          mu +
+          ((3.0 * e1) / 2.0 - (27.0 * Math.pow(e1, 3)) / 32.0) * Math.sin(2.0 * mu) +
+          ((21.0 * e1 * e1) / 16.0 - (55.0 * Math.pow(e1, 4)) / 32.0) * Math.sin(4.0 * mu) +
+          ((151.0 * Math.pow(e1, 3)) / 96.0) * Math.sin(6.0 * mu) +
+          ((1097.0 * Math.pow(e1, 4)) / 512.0) * Math.sin(8.0 * mu);
+
+        const sinP = Math.sin(phi1);
+        const cosP = Math.cos(phi1);
+        const tanP = Math.tan(phi1);
+        const n1 = a / Math.sqrt(1.0 - e2 * sinP * sinP);
+        const t1 = tanP * tanP;
+        const c1 = ep2 * cosP * cosP;
+        const r1 = (a * (1.0 - e2)) / Math.pow(1.0 - e2 * sinP * sinP, 1.5);
+        const d = (Number(x) - fe) / (n1 * k0);
+        const d2 = d * d, d3 = d2 * d, d4 = d3 * d, d5 = d4 * d, d6 = d5 * d;
+
+        const latRad =
+          phi1 -
+          ((n1 * tanP) / r1) *
+            (d2 / 2.0 -
+              ((5.0 + 3.0 * t1 + 10.0 * c1 - 4.0 * c1 * c1 - 9.0 * ep2) * d4) / 24.0 +
+              ((61.0 + 90.0 * t1 + 298.0 * c1 + 45.0 * t1 * t1 - 252.0 * ep2 - 3.0 * c1 * c1) * d6) / 720.0);
+        const lonRad =
+          lon0 +
+          (d -
+            ((1.0 + 2.0 * t1 + c1) * d3) / 6.0 +
+            ((5.0 - 2.0 * c1 + 28.0 * t1 - 3.0 * c1 * c1 + 8.0 * ep2 + 24.0 * t1 * t1) * d5) / 120.0) /
+            cosP;
+
+        // Israel 1993 -> WGS84 Helmert shift
+        const sinL = Math.sin(latRad);
+        const cosL = Math.cos(latRad);
+        const nn = a / Math.sqrt(1.0 - e2 * sinL * sinL);
+        const X = nn * cosL * Math.cos(lonRad);
+        const Y = nn * cosL * Math.sin(lonRad);
+        const Z = nn * (1.0 - e2) * sinL;
+        const arcsec = Math.PI / (180.0 * 3600.0);
+        const dx = -24.0024, dy = -17.1032, dz = -17.8444;
+        const rx = -0.33009 * arcsec, ry = -1.85269 * arcsec, rz = 1.66969 * arcsec;
+        const s = 1.0 + 5.4248e-6;
+        const xw = dx + s * (X - rz * Y + ry * Z);
+        const yw = dy + s * (rz * X + Y - rx * Z);
+        const zw = dz + s * (-ry * X + rx * Y + Z);
+
+        const fw = 1.0 / 298.257223563;
+        const e2w = 2.0 * fw - fw * fw;
+        const p = Math.hypot(xw, yw);
+        const lonW = Math.atan2(yw, xw);
+        let latW = Math.atan2(zw, p * (1.0 - e2w));
+        for (let i = 0; i < 5; i++) {
+          const nw = a / Math.sqrt(1.0 - e2w * Math.pow(Math.sin(latW), 2));
+          latW = Math.atan2(zw + e2w * nw * Math.sin(latW), p);
+        }
+        return [
+          Math.round((latW * 180.0 / Math.PI) * 1e6) / 1e6,
+          Math.round((lonW * 180.0 / Math.PI) * 1e6) / 1e6,
+        ];
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371.0;
+        const p1 = (lat1 * Math.PI) / 180.0;
+        const p2 = (lat2 * Math.PI) / 180.0;
+        const dp = ((lat2 - lat1) * Math.PI) / 180.0;
+        const dl = ((lon2 - lon1) * Math.PI) / 180.0;
+        const x = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+        return 2.0 * R * Math.asin(Math.sqrt(x));
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setTargetsPayload(payload) {
+        targetsData = Array.isArray(payload.targets) ? payload.targets : (Array.isArray(payload) ? payload : []);
+        const counts = payload.counts || {};
+        document.getElementById('kpiTotal').textContent = String(targetsData.length);
+        document.getElementById('kpiStreet').textContent = String(counts.prec_osm_street ?? targetsData.filter((t) => t.current_precision === 'osm_street').length);
+        document.getElementById('kpiNone').textContent = String(counts.prec_none ?? targetsData.filter((t) => t.current_precision === 'none').length);
+        document.getElementById('kpiHouseNum').textContent = String(counts.with_house_number ?? targetsData.filter((t) => t.has_house_number).length);
+
+        const cityCounts = new Map();
+        for (const t of targetsData) {
+          cityCounts.set(t.city, (cityCounts.get(t.city) || 0) + 1);
+        }
+        const sortedCities = Array.from(cityCounts.entries()).sort((a, b) => b[1] - a[1]);
+        cityFilter.innerHTML = '<option value="">כל הערים (' + sortedCities.length + ')</option>' +
+          sortedCities.map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join('');
+        updateKpis();
+        refreshButtons();
+      }
+
+      function updateKpis() {
+        const validCount = Object.values(savedResults).filter((r) => r && r.lat && r.lon).length;
+        document.getElementById('kpiDone').textContent = String(validCount);
+      }
+
+      function refreshButtons() {
+        startBtn.disabled = !(govmapReady && targetsData.length > 0 && !isRunning);
+        pauseBtn.disabled = !isRunning || isPaused;
+        resumeBtn.disabled = !isRunning || !isPaused;
+      }
+
+      function loadGovMapScript() {
+        return new Promise((resolve, reject) => {
+          if (window.govmap) return resolve();
+          const s = document.createElement('script');
+          s.src = 'https://www.govmap.gov.il/govmap/api/govmap.api.js';
+          s.defer = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error('נכשלה טעינת הסקריפט https://www.govmap.gov.il/govmap/api/govmap.api.js'));
+          document.head.appendChild(s);
+        });
+      }
+
+      connectBtn.addEventListener('click', async () => {
+        const token = tokenInput.value.trim();
+        if (!token) {
+          connStatus.textContent = 'נא להזין API Token תקף לפני ההתחברות.';
+          return;
+        }
+        sessionStorage.setItem(TOKEN_KEY, token);
+        connStatus.textContent = 'טוען את ספריית GovMap...';
+        try {
+          await loadGovMapScript();
+          const mode = modeSelect.value;
+          if (mode === 'geocode' || (mode === 'auto' && !mapInitialized)) {
+            document.getElementById('govmapWrap').style.display = mode === 'geocode' ? 'block' : 'none';
+            if (mode === 'geocode' || typeof window.govmap.search !== 'function') {
+              await window.govmap.createMap('govmapContainer', {
+                token: token,
+                showXY: false,
+                background: '1',
+                center: { x: 180000, y: 660000 },
+                level: 2,
+              });
+              mapInitialized = true;
+            }
+          }
+          govmapReady = true;
+          connStatus.textContent = 'מחובר ל-GovMap (מצד לקוח). בחר פילטרים והתחל אצווה של 20 כתובות לבדיקה.';
+          refreshButtons();
+        } catch (err) {
+          govmapReady = false;
+          connStatus.textContent = 'שגיאה בחיבור ל-GovMap: ' + (err && err.message ? err.message : String(err));
+          refreshButtons();
+        }
+      });
+
+      function parseWktPoint(centroid) {
+        if (typeof centroid !== 'string') return null;
+        const m = centroid.match(/POINT\s*\(\s*([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)\s*\)/i);
+        return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+      }
+
+      function normalizeCoords(rawX, rawY) {
+        const x = Number(rawX), y = Number(rawY);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+        if (x >= 50000 && x <= 350000 && y >= 300000 && y <= 850000) {
+          const [lat, lon] = itmToWgs84(x, y);
+          return { x, y, lat, lon };
+        }
+        if (y >= 29.4 && y <= 33.4 && x >= 34.2 && x <= 35.9) {
+          return { x, y, lat: Math.round(y * 1e6) / 1e6, lon: Math.round(x * 1e6) / 1e6 };
+        }
+        return null;
+      }
+
+      async function ensureMapForGeocode(token) {
+        if (mapInitialized) return;
+        document.getElementById('govmapWrap').style.display = 'block';
+        await window.govmap.createMap('govmapContainer', {
+          token: token,
+          showXY: false,
+          background: '1',
+          center: { x: 180000, y: 660000 },
+          level: 2,
+        });
+        mapInitialized = true;
+      }
+
+      async function lookupWithSearch(item, token) {
+        if (typeof window.govmap.search !== 'function') return null;
+        const resp = await window.govmap.search({
+          searchText: item.query,
+          language: 'he',
+          maxResults: 3,
+          isAccurate: true,
+          apiKey: token,
+        });
+        const list = (resp && Array.isArray(resp.results)) ? resp.results : [];
+        if (!list.length) return null;
+        const preferred = list.find((r) => String(r.type || '').toLowerCase() === 'address') || list[0];
+        const pt = parseWktPoint(preferred.centroid) || (preferred.x != null ? { x: preferred.x, y: preferred.y } : null);
+        if (!pt) return null;
+        const norm = normalizeCoords(pt.x, pt.y);
+        if (!norm) return null;
+        return {
+          method: 'search',
+          x: norm.x,
+          y: norm.y,
+          lat: norm.lat,
+          lon: norm.lon,
+          result_type: String(preferred.type || '').toLowerCase(),
+          result_code: String(preferred.type || '').toLowerCase() === 'address' ? 1 : 2,
+          text: preferred.text || '',
+        };
+      }
+
+      async function lookupWithGeocode(item, token) {
+        await ensureMapForGeocode(token);
+        let resp = await window.govmap.geocode({
+          keyword: item.query,
+          type: window.govmap.geocodeType.AccuracyOnly,
+        });
+        const rc1 = resp && resp.ResultCode;
+        if (rc1 !== 1 && rc1 !== 2) {
+          resp = await window.govmap.geocode({
+            keyword: item.query,
+            type: window.govmap.geocodeType.FullResult,
+          });
+        }
+        if (!resp) return null;
+        const first = Array.isArray(resp.data) && resp.data.length ? resp.data[0] : resp;
+        const rawX = first.X ?? first.x ?? resp.X ?? resp.x;
+        const rawY = first.Y ?? first.y ?? resp.Y ?? resp.y;
+        const norm = normalizeCoords(rawX, rawY);
+        if (!norm) return null;
+        const code = Number(resp.ResultCode ?? first.ResultCode ?? 1);
+        return {
+          method: 'geocode',
+          x: norm.x,
+          y: norm.y,
+          lat: norm.lat,
+          lon: norm.lon,
+          result_type: code === 1 ? 'address' : 'street',
+          result_code: Number.isFinite(code) ? code : 2,
+          text: first.ResultLable || first.ResultLabel || resp.ResultLable || item.query,
+        };
+      }
+
+      async function queryOne(item, token) {
+        const mode = modeSelect.value;
+        if (mode === 'search') return await lookupWithSearch(item, token);
+        if (mode === 'geocode') return await lookupWithGeocode(item, token);
+        // auto: try search first, fallback to geocode
+        try {
+          const res = await lookupWithSearch(item, token);
+          if (res) return res;
+        } catch (e) {
+          console.warn('govmap.search fallback:', e);
+        }
+        return await lookupWithGeocode(item, token);
+      }
+
+      function appendTableRow(item, res, errMsg) {
+        const tr = document.createElement('tr');
+        let badgeHtml = '<span class="badge err">לא נמצא</span>';
+        let coordsText = '—';
+        let deltaText = '—';
+        let linkHtml = '—';
+
+        if (res && res.lat && res.lon) {
+          const isHouse = res.result_type === 'address' || res.result_code === 1;
+          badgeHtml = `<span class="badge ${isHouse ? 'ok' : 'mid'}">${escapeHtml(res.result_type || ('code ' + res.result_code))}</span> ${escapeHtml(res.text)}`;
+          coordsText = `<span dir="ltr">${res.lat}, ${res.lon}</span>`;
+          if (item.current_lat != null && item.current_lon != null) {
+            const km = haversineKm(item.current_lat, item.current_lon, res.lat, res.lon);
+            deltaText = km < 1 ? `${Math.round(km * 1000)} מ׳` : `${km.toFixed(2)} ק״מ`;
+          } else {
+            deltaText = 'חדש (היה חסר)';
+          }
+          linkHtml = `<a class="gmaps-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${res.lat},${res.lon}">בדוק בגוגל מפות ↗</a>`;
+        } else if (errMsg) {
+          badgeHtml = `<span class="badge err">שגיאה</span> ${escapeHtml(errMsg)}`;
+        }
+
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td>${escapeHtml(item.city)} · ${escapeHtml(item.address)}<br><small style="color:var(--muted)">${escapeHtml(item.current_precision)}</small></td>
+          <td><code>${escapeHtml(item.query)}</code></td>
+          <td>${badgeHtml}</td>
+          <td>${coordsText}</td>
+          <td>${deltaText}</td>
+          <td>${linkHtml}</td>
+        `;
+        resultsBody.insertBefore(tr, resultsBody.firstChild);
+        if (resultsBody.children.length > 200) {
+          resultsBody.removeChild(resultsBody.lastChild);
+        }
+      }
+
+      function buildQueue() {
+        const tf = typeFilter.value;
+        const cf = cityFilter.value;
+        const hnOnly = houseNumOnly.checked;
+        const limit = Number(batchSizeSelect.value || 20);
+        const filtered = targetsData.filter((t) => {
+          if (savedResults[t.master_id]) return false;
+          if (tf !== 'all' && t.current_precision !== tf) return false;
+          if (cf && t.city !== cf) return false;
+          if (hnOnly && !t.has_house_number) return false;
+          return true;
+        });
+        return filtered.slice(0, limit);
+      }
+
+      async function runBatchLoop() {
+        const token = sessionStorage.getItem(TOKEN_KEY) || tokenInput.value.trim();
+        const delayMs = Math.max(100, Number(delayInput.value || 250));
+        while (currentIdx < currentQueue.length) {
+          if (isPaused) {
+            runStatus.textContent = `מושהה (${currentIdx} מתוך ${currentQueue.length}).`;
+            refreshButtons();
+            return;
+          }
+          const item = currentQueue[currentIdx];
+          try {
+            const res = await queryOne(item, token);
+            if (res && res.lat && res.lon) {
+              savedResults[item.master_id] = {
+                master_id: item.master_id,
+                city: item.city,
+                query: item.query,
+                has_house_number: item.has_house_number,
+                current_lat: item.current_lat,
+                current_lon: item.current_lon,
+                X: res.x,
+                Y: res.y,
+                lat: res.lat,
+                lon: res.lon,
+                result_code: res.result_code,
+                result_type: res.result_type,
+                matched: res.text,
+              };
+              persistResults();
+              appendTableRow(item, res, null);
+            } else {
+              appendTableRow(item, null, null);
+            }
+          } catch (err) {
+            appendTableRow(item, null, err && err.message ? err.message : String(err));
+          }
+
+          currentIdx += 1;
+          const pct = currentQueue.length ? Math.round((currentIdx / currentQueue.length) * 100) : 100;
+          progressBar.style.width = pct + '%';
+          runStatus.textContent = `עובד... ${currentIdx} / ${currentQueue.length} (${pct}%)`;
+          if (currentIdx < currentQueue.length) {
+            await new Promise((r) => setTimeout(r, delayMs));
+          }
+        }
+        isRunning = false;
+        isPaused = false;
+        runStatus.textContent = `האצווה הסתיימה (${currentQueue.length} נבדקו). אפשר ללחוץ "ייצא govmap_results.json" ולהעביר לייבוא.`;
+        refreshButtons();
+      }
+
+      startBtn.addEventListener('click', () => {
+        currentQueue = buildQueue();
+        currentIdx = 0;
+        if (!currentQueue.length) {
+          runStatus.textContent = 'אין רשומות שטרם נבדקו לפי הפילטר הנוכחי.';
+          return;
+        }
+        isRunning = true;
+        isPaused = false;
+        progressBar.style.width = '0%';
+        refreshButtons();
+        runBatchLoop();
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        isPaused = true;
+        refreshButtons();
+      });
+
+      resumeBtn.addEventListener('click', () => {
+        if (!isRunning || !isPaused) return;
+        isPaused = false;
+        refreshButtons();
+        runBatchLoop();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        if (!confirm('למחוק את כל תוצאות GovMap השמורות בזיכרון הדפדפן?')) return;
+        savedResults = {};
+        localStorage.removeItem(STORAGE_KEY);
+        resultsBody.innerHTML = '';
+        progressBar.style.width = '0%';
+        updateKpis();
+        runStatus.textContent = 'ההתקדמות נוקתה.';
+      });
+
+      exportBtn.addEventListener('click', () => {
+        const rows = Object.values(savedResults).filter((r) => r && r.lat && r.lon);
+        if (!rows.length) {
+          alert('אין עדיין תוצאות לייצוא.');
+          return;
+        }
+        const blob = new Blob(
+          [JSON.stringify({ exported_at: new Date().toISOString(), count: rows.length, results: rows }, null, 2)],
+          { type: 'application/json;charset=utf-8' }
+        );
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'govmap_results.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      manualFileInput.addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          const text = await f.text();
+          setTargetsPayload(JSON.parse(text));
+          connStatus.textContent = `נטען קובץ ידני: ${f.name}`;
+        } catch (err) {
+          connStatus.textContent = 'שגיאה בקריאת הקובץ: ' + err.message;
+        }
+      });
+
+      fetch('./data/govmap_targets.json')
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then((data) => {
+          setTargetsPayload(data);
+        })
+        .catch(() => {
+          connStatus.textContent = 'לא נמצא ./data/govmap_targets.json — ניתן לטעון אותו ידנית בכפתור למעלה.';
+        });
+    })();
+  </script>
+</body>
+</html>
