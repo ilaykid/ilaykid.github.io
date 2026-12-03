@@ -73,9 +73,9 @@
     }
     .sync-btn:hover:not(:disabled) { background: #f1f5f9; }
     .sync-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .sync-btn.primary { background: var(--accent, #0F766E); border-color: var(--accent, #0F766E); color: #fff; }
+    .sync-btn.primary { background: #0c625b; border-color: #0c625b; color: #fff; }
     .sync-btn.primary:hover:not(:disabled) { filter: brightness(0.95); }
-    .sync-btn.good { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .sync-btn.good { background: #0c625b; border-color: #0c625b; color: #fff; }
     .sync-btn.warn { background: #b45309; border-color: #b45309; color: #fff; }
     .sync-btn.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
     .kpi-grid {
@@ -284,6 +284,26 @@
 
   <script>
     (function () {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('worker') === '1') {
+        const s = document.createElement('script');
+        s.src = 'https://www.govmap.gov.il/govmap/api/govmap.api.js';
+        s.defer = true;
+        s.onload = () => {
+          const t0 = Date.now();
+          const timer = setInterval(() => {
+            if (window.govmap && typeof window.govmap.search === 'function') {
+              clearInterval(timer);
+              window.__govmapWorkerReady = true;
+            } else if (Date.now() - t0 > 15000) {
+              clearInterval(timer);
+            }
+          }, 50);
+        };
+        document.head.appendChild(s);
+        return;
+      }
+
       const STORAGE_KEY = 'kosher_govmap_results_v1';
       const MISSED_KEY = 'kosher_govmap_missed_v1';
       const TOKEN_KEY = 'govmap_api_token';
@@ -293,10 +313,13 @@
       let missedIds = loadJsonStorage(MISSED_KEY, {});
       let govmapReady = false;
       let mapInitialized = false;
+      let workerInstances = [];
+      let workerIframes = [];
       let isRunning = false;
       let isPaused = false;
       let currentQueue = [];
       let currentIdx = 0;
+      let nextQueueIdx = 0;
       let runExactCount = 0;
       let runNeighborCount = 0;
       let runMissedCount = 0;
@@ -323,7 +346,6 @@
       const runStatus = document.getElementById('runStatus');
       const resultsBody = document.getElementById('resultsBody');
 
-      const urlParams = new URLSearchParams(window.location.search);
       const shardParam = urlParams.get('shard');
       if (shardParam && Array.from(shardSelect.options).some((o) => o.value === shardParam)) {
         shardSelect.value = shardParam;
@@ -530,6 +552,48 @@
         });
       }
 
+      function spawnWorkerPool(count) {
+        for (const f of workerIframes) {
+          try { f.remove(); } catch (e) {}
+        }
+        workerIframes = [];
+        const basePool = [window.govmap];
+        if (typeof window.govmap.search !== 'function' || count <= 1) {
+          return Promise.resolve(basePool);
+        }
+        const promises = [];
+        for (let i = 0; i < count - 1; i++) {
+          promises.push(new Promise((resolve) => {
+            const iframe = document.createElement('iframe');
+            iframe.src = './govmap-sync.html?worker=1';
+            iframe.style.cssText = 'width:1px;height:1px;border:0;position:fixed;left:-9999px;opacity:0';
+            document.body.appendChild(iframe);
+            workerIframes.push(iframe);
+            const t0 = Date.now();
+            const poll = setInterval(() => {
+              try {
+                const cw = iframe.contentWindow;
+                if (cw && cw.__govmapWorkerReady && cw.govmap && typeof cw.govmap.search === 'function') {
+                  clearInterval(poll);
+                  resolve(cw.govmap);
+                  return;
+                }
+              } catch (e) {}
+              if (Date.now() - t0 > 8000) {
+                clearInterval(poll);
+                resolve(null);
+              }
+            }, 100);
+          }));
+        }
+        return Promise.all(promises).then((extras) => {
+          for (const gm of extras) {
+            if (gm) basePool.push(gm);
+          }
+          return basePool;
+        });
+      }
+
       connectBtn.addEventListener('click', async () => {
         const token = tokenInput.value.trim();
         if (!token) {
@@ -554,8 +618,10 @@
               mapInitialized = true;
             }
           }
+          connStatus.textContent = 'מכין ערוצי שליפה מקביליים (4 workers)...';
+          workerInstances = await spawnWorkerPool(4);
           govmapReady = true;
-          connStatus.textContent = 'מחובר ל-GovMap (מצד לקוח). בחר פילטרים והתחל אצווה של 20 כתובות לבדיקה.';
+          connStatus.textContent = `מחובר ל-GovMap (${workerInstances.length} ערוצים מקביליים פעילים). בחר פילטרים והתחל שליפה.`;
           refreshButtons();
         } catch (err) {
           govmapReady = false;
@@ -599,7 +665,8 @@
       function normHe(s) {
         return String(s || '')
           .replace(/[\u0591-\u05C7]/g, '')
-          .replace(/["״”“׳’‘'`.,\-–—/\\()]/g, ' ')
+          .replace(/["״”“׳’‘'`]/g, '')
+          .replace(/[.,\-–—/\\()|]/g, ' ')
           .replace(/\s+/g, ' ')
           .trim()
           .toLowerCase();
@@ -622,17 +689,24 @@
         if (words.length === 2 && words[0].length >= 2 && words[1].length >= 2) {
           add(words[1] + ' ' + words[0]);
         } else if (words.length >= 3) {
-          // Drop trailing given name or prefix fallback e.g. "בן פורת מרדכי" -> "בן פורת" / "פורת מרדכי"
           add(words.slice(0, 2).join(' '));
           add(words.slice(1).join(' '));
         }
         return out;
       }
 
+      const COMPOUND_CITY_PREFIXES = new Set([
+        'גן', 'כפר', 'בית', 'מעלה', 'גבעת', 'קרית', 'קריית',
+        'נווה', 'נוה', 'תל', 'באר', 'ראש', 'רמת', 'אור',
+        'עין', 'שער', 'צומת', 'מושב', 'קיבוץ',
+      ]);
+
       function cityMatchesText(candText, city, normCity) {
+        const rawCity = String(city || '').trim();
+        if (!rawCity) return true;
         const cand = normHe(candText);
         if (!cand) return false;
-        const seeds = [city, normCity].filter(Boolean).map(normHe);
+        const seeds = [rawCity, normCity].filter(Boolean).map(normHe);
         const variants = new Set();
         for (const s of seeds) {
           variants.add(s);
@@ -640,10 +714,24 @@
           if (s.includes('קריית ')) variants.add(s.replace('קריית ', 'קרית '));
           if (s.includes('תקוה')) variants.add(s.replace('תקוה', 'תקווה'));
           if (s.includes('תקווה')) variants.add(s.replace('תקווה', 'תקוה'));
+          if (s.includes('נהריה')) variants.add(s.replace('נהריה', 'נהרייה'));
+          if (s.includes('נהרייה')) variants.add(s.replace('נהרייה', 'נהריה'));
+          if (s === 'טירת הכרמל') variants.add('טירת כרמל');
+          if (s === 'טירת כרמל') variants.add('טירת הכרמל');
+          if (s === 'אזור התעשיה ברקן') variants.add('ברקן');
+          if (s === 'איירפורט סיטי') variants.add('קריית שדה התעופה');
           if (s.startsWith('תל אביב')) variants.add('תל אביב');
         }
         for (const v of variants) {
-          if (v && cand.includes(v)) return true;
+          if (!v) continue;
+          if (cand === v) return true;
+          if (cand.endsWith(' ' + v)) {
+            const prefix = cand.slice(0, -(v.length + 1)).trim();
+            const prevTok = prefix ? prefix.split(' ').pop() : '';
+            if (!prevTok || !COMPOUND_CITY_PREFIXES.has(prevTok) || v.startsWith(prevTok + ' ')) {
+              return true;
+            }
+          }
         }
         return false;
       }
@@ -727,8 +815,9 @@
         };
       }
 
-      async function runGovSearch(searchText, isAccurate, maxResults, token) {
-        const resp = await window.govmap.search({
+      async function runGovSearch(gm, searchText, isAccurate, maxResults, token) {
+        const apiObj = gm || window.govmap;
+        const resp = await apiObj.search({
           searchText: searchText,
           language: 'he',
           maxResults: maxResults,
@@ -784,48 +873,141 @@
         return fallbackHit ? extractGovSearchResult(fallbackHit, null, usedQuery) : null;
       }
 
-      async function lookupWithSearch(item, token) {
-        if (typeof window.govmap.search !== 'function') return null;
+      const LANDMARK_KW_RE = /(קניון|מתחם|מרכז|ביג|שוק|תחנ|שדה תעופה|פארק|צומת|נמל|טיילת|מול|מכלל|אוניברסיט|חוף|מפגש|גליליון|חרמון|עזריאלי|דיזנגוף|סינמה)/;
+
+      function extractLandmarkPhrase(address) {
+        const clean = normHe(address);
+        if (!clean) return '';
+        const m = clean.match(/((?:קניון|מתחם|מרכז קניות|מרכז מסחרי|מרכז|ביג|שוק|תחנת דלק|תחנה מרכזית|שדה תעופה|פארק|צומת|נמל|טיילת|מפגש|אתר|חוף|מכללת|אוניברסיטת)\s+.{2,35})/);
+        return m ? m[1].trim() : '';
+      }
+
+      function pickNoHnResult(list, item, queryTokens, allowedTypes, usedQuery) {
+        const allowSet = new Set(allowedTypes);
+        const cityFolded = foldHe(item.city || '');
+        const stop = new Set(['רחוב', 'שדרות', 'דרך', 'סמטת', 'כיכר', 'מרכז', 'מתחם', 'שכונת', 'מסחרי', 'קניות']);
+        const qToks = queryTokens.filter((t) => t.length >= 3 && !stop.has(t) && t !== cityFolded);
+        const qJoined = qToks.join(' ');
+        for (const r of list) {
+          const rtype = String(r.type || '').toLowerCase();
+          if (!allowSet.has(rtype)) continue;
+          if (!cityMatchesText(r.text, item.city, item.norm_city)) continue;
+          let candNoCity = normHe(r.text || '');
+          const nc = normHe(item.city || '');
+          if (nc && candNoCity.endsWith(' ' + nc)) {
+            candNoCity = candNoCity.slice(0, -(nc.length + 1)).trim();
+          }
+          const candFolded = foldHe(candNoCity);
+          if (!candFolded) continue;
+          const tokenHit = qToks.some((t) => candFolded.includes(t));
+          const simHit = qJoined && diceSim(qJoined, candFolded) >= 0.55;
+          if (tokenHit || simHit) {
+            const parsed = extractGovSearchResult(r, null, usedQuery);
+            if (parsed) return parsed;
+          }
+        }
+        return null;
+      }
+
+      async function lookupWithSearch(gm, item, token) {
+        const apiObj = gm || window.govmap;
+        if (!apiObj || typeof apiObj.search !== 'function') return null;
 
         const baseStreet = item.street_clean || String(item.address || '').replace(/\s+\d{1,4}.*$/, '').trim();
         const stVars = buildStreetVariants(baseStreet);
         const hn = item.house_number != null ? Number(item.house_number) : null;
 
-        // Pass 1: Single relaxed search (maxResults: 10) catches exact match or +/-6 neighbors in 1 round-trip
-        const q1 = (stVars.length && hn) ? `${stVars[0]} ${hn} ${item.city}` : item.query.replace(/,/g, ' ');
-        const list1 = await runGovSearch(q1, false, 10, token);
-        const hit1 = pickBestAddressFromList(list1, item, stVars, hn, q1);
-        if (hit1) return hit1;
+        if (hn && hn > 0) {
+          // Pass 1: Single relaxed search (maxResults: 10) catches exact match or +/-10 neighbors
+          const q1 = stVars.length ? `${stVars[0]} ${hn} ${item.city}`.trim() : item.query.replace(/,/g, ' ');
+          const list1 = await runGovSearch(apiObj, q1, false, 10, token);
+          const hit1 = pickBestAddressFromList(list1, item, stVars, hn, q1);
+          if (hit1) return hit1;
 
-        // Pass 2: Try at most 1 alternate street variant (stripped prefix or reversed 2-word street)
-        if (stVars.length > 1) {
-          const q2 = hn ? `${stVars[1]} ${hn} ${item.city}` : `${stVars[1]} ${item.city}`;
-          const list2 = await runGovSearch(q2, false, 10, token);
-          const hit2 = pickBestAddressFromList(list2, item, stVars, hn, q2);
-          if (hit2) return hit2;
-        }
+          // Pass 2: Try alternate street variants (stVars[1], stVars[2])
+          for (let vi = 1; vi < Math.min(stVars.length, 3); vi++) {
+            const q2 = `${stVars[vi]} ${hn} ${item.city}`.trim();
+            const list2 = await runGovSearch(apiObj, q2, false, 10, token);
+            const hit2 = pickBestAddressFromList(list2, item, stVars, hn, q2);
+            if (hit2) return hit2;
+          }
 
-        // Pass 3: Compact neighboring house numbers [2, -2, 1, -1] if address wasn't returned above
-        if (hn && hn > 0 && stVars.length) {
-          const primarySv = stVars[0];
-          for (const offset of [2, -2, 1, -1]) {
-            const nhn = hn + offset;
-            if (nhn <= 0) continue;
-            const q3 = `${primarySv} ${nhn} ${item.city}`;
-            const list3 = await runGovSearch(q3, false, 5, token);
-            const hit3 = list3.find((r) => {
-              if (String(r.type || '').toLowerCase() !== 'address') return false;
-              if (!cityMatchesText(r.text, item.city, item.norm_city)) return false;
-              if (!streetMatchesText(r.text, stVars, item.city)) return false;
-              return extractHouseNumFromText(r.text, item.city) === nhn;
+          // Pass 3: Compact neighboring house numbers [2, -2, 1, -1]
+          if (stVars.length) {
+            const primarySv = stVars[0];
+            for (const offset of [2, -2, 1, -1]) {
+              const nhn = hn + offset;
+              if (nhn <= 0) continue;
+              const q3 = `${primarySv} ${nhn} ${item.city}`.trim();
+              const list3 = await runGovSearch(apiObj, q3, false, 5, token);
+              const hit3 = list3.find((r) => {
+                if (String(r.type || '').toLowerCase() !== 'address') return false;
+                if (!cityMatchesText(r.text, item.city, item.norm_city)) return false;
+                if (!streetMatchesText(r.text, stVars, item.city)) return false;
+                return extractHouseNumFromText(r.text, item.city) === nhn;
+              });
+              if (hit3) {
+                const parsed = extractGovSearchResult(hit3, offset, q3);
+                if (parsed) return parsed;
+              }
+            }
+          }
+
+          // Pass 4 (ONLY if not already osm_street): street / poi fallback in same city
+          if (item.current_precision !== 'osm_street' && stVars.length) {
+            const q4 = `${stVars[0]} ${item.city}`.trim();
+            const list4 = await runGovSearch(apiObj, q4, false, 10, token);
+            const hit4 = list4.find((r) => {
+              const rt = String(r.type || '').toLowerCase();
+              if (!['address', 'street', 'poi', 'neighborhood'].includes(rt)) return false;
+              return cityMatchesText(r.text, item.city, item.norm_city) && streetMatchesText(r.text, stVars, item.city);
             });
-            if (hit3) {
-              const parsed = extractGovSearchResult(hit3, offset, q3);
+            if (hit4) {
+              const parsed = extractGovSearchResult(hit4, null, q4);
               if (parsed) return parsed;
             }
           }
+          return null;
         }
 
+        // No house number flow (malls, BIG, junctions, industrial zones, regional landmarks)
+        const hasLandmark = LANDMARK_KW_RE.test(item.address || '');
+        if (item.current_precision === 'osm_street' && !hasLandmark) {
+          return null;
+        }
+        const allowTypes = item.current_precision === 'osm_street'
+          ? ['address', 'poi', 'institutes']
+          : ['address', 'poi', 'institutes', 'street', 'neighborhood', 'settlement'];
+        const qTokens = foldHe((item.street_clean || item.address || '')).split(' ').filter(Boolean);
+
+        const queriesToTry = [];
+        const addQ = (q) => {
+          const cleanQ = String(q || '').replace(/\s+/g, ' ').trim();
+          if (cleanQ.length >= 3 && !queriesToTry.includes(cleanQ)) queriesToTry.push(cleanQ);
+        };
+        addQ(item.query);
+        const landmarkPhrase = extractLandmarkPhrase(item.address || '');
+        if (landmarkPhrase) {
+          addQ(item.city ? `${landmarkPhrase} ${item.city}` : landmarkPhrase);
+        }
+        if (item.city && stVars.length) {
+          addQ(`${stVars[0]} ${item.city}`);
+        }
+        for (const qTry of queriesToTry) {
+          const list = await runGovSearch(apiObj, qTry, false, 10, token);
+          const hit = pickNoHnResult(list, item, qTokens, allowTypes, qTry);
+          if (hit) return hit;
+        }
+        if (item.current_precision === 'none' && item.name) {
+          const cleanName = normHe(item.name);
+          const qName = item.city ? `${cleanName} ${item.city}` : cleanName;
+          if (qName.length >= 4 && !queriesToTry.includes(qName)) {
+            const listName = await runGovSearch(apiObj, qName, false, 10, token);
+            const nameToks = foldHe(cleanName).split(' ').filter(Boolean);
+            const hitName = pickNoHnResult(listName, item, nameToks, ['poi', 'institutes'], qName);
+            if (hitName) return hitName;
+          }
+        }
         return null;
       }
 
@@ -861,17 +1043,18 @@
         };
       }
 
-      async function queryOne(item, token) {
+      async function queryOne(gm, item, token) {
         const mode = modeSelect.value;
-        if (mode === 'search') return await lookupWithSearch(item, token);
+        if (mode === 'search') return await lookupWithSearch(gm, item, token);
         if (mode === 'geocode') return await lookupWithGeocode(item, token);
         // auto: try search first, fallback to geocode
         try {
-          const res = await lookupWithSearch(item, token);
+          const res = await lookupWithSearch(gm, item, token);
           if (res) return res;
         } catch (e) {
           console.warn('govmap.search fallback:', e);
         }
+        if (gm && gm !== window.govmap) return null;
         return await lookupWithGeocode(item, token);
       }
 
@@ -949,70 +1132,75 @@
         const token = sessionStorage.getItem(TOKEN_KEY) || tokenInput.value.trim();
         const delayMs = Math.max(0, Number(delayInput.value || 0));
         const queryCache = new Map();
-        while (currentIdx < currentQueue.length) {
-          if (isPaused) {
-            runStatus.textContent = `מושהה (${currentIdx} מתוך ${currentQueue.length}).`;
-            refreshButtons();
-            return;
-          }
-          const item = currentQueue[currentIdx];
-          const cacheKey = `${item.city}|${item.street_clean || ''}|${item.house_number ?? ''}|${item.query}`;
-          try {
-            let res;
+        const pool = (workerInstances && workerInstances.length) ? workerInstances : [window.govmap];
+
+        async function runWorker(gm) {
+          while (true) {
+            if (isPaused) return;
+            const myIdx = nextQueueIdx;
+            if (myIdx >= currentQueue.length) return;
+            nextQueueIdx += 1;
+            const item = currentQueue[myIdx];
+            const cacheKey = `${item.city}|${item.street_clean || ''}|${item.house_number ?? ''}|${item.query}`;
             let fromCache = false;
-            if (queryCache.has(cacheKey)) {
-              res = queryCache.get(cacheKey);
-              fromCache = true;
-            } else {
-              res = await queryOne(item, token);
-              queryCache.set(cacheKey, res || null);
-            }
-            if (res && res.lat && res.lon) {
-              const entry = {
-                master_id: item.master_id,
-                city: item.city,
-                query: res.used_query || item.query,
-                has_house_number: item.has_house_number,
-                neighbor_offset: res.neighbor_offset ?? null,
-                current_lat: item.current_lat,
-                current_lon: item.current_lon,
-                X: res.x,
-                Y: res.y,
-                lat: res.lat,
-                lon: res.lon,
-                result_code: res.result_code,
-                result_type: res.result_type,
-                matched: res.text,
-              };
-              saveSingleResult(item.master_id, entry);
-              if (res.neighbor_offset != null) runNeighborCount += 1;
-              else runExactCount += 1;
-              appendTableRow(item, res, null);
-            } else {
+            try {
+              let prom = queryCache.get(cacheKey);
+              if (prom) {
+                fromCache = true;
+              } else {
+                prom = queryOne(gm, item, token).catch((e) => {
+                  console.warn('queryOne error:', e);
+                  return null;
+                });
+                queryCache.set(cacheKey, prom);
+              }
+              const res = await prom;
+              if (res && res.lat && res.lon) {
+                const entry = {
+                  master_id: item.master_id,
+                  city: item.city,
+                  query: res.used_query || item.query,
+                  has_house_number: item.has_house_number,
+                  neighbor_offset: res.neighbor_offset ?? null,
+                  current_lat: item.current_lat,
+                  current_lon: item.current_lon,
+                  X: res.x,
+                  Y: res.y,
+                  lat: res.lat,
+                  lon: res.lon,
+                  result_code: res.result_code,
+                  result_type: res.result_type,
+                  matched: res.text,
+                };
+                saveSingleResult(item.master_id, entry);
+                if (res.neighbor_offset != null) runNeighborCount += 1;
+                else runExactCount += 1;
+                appendTableRow(item, res, null);
+              } else {
+                saveSingleMissed(item.master_id);
+                runMissedCount += 1;
+                appendTableRow(item, null, null);
+              }
+            } catch (err) {
               saveSingleMissed(item.master_id);
               runMissedCount += 1;
-              appendTableRow(item, null, null);
+              appendTableRow(item, null, err && err.message ? err.message : String(err));
             }
-            if (fromCache) {
-              currentIdx += 1;
-              const pct = currentQueue.length ? Math.round((currentIdx / currentQueue.length) * 100) : 100;
-              progressBar.style.width = pct + '%';
-              runStatus.textContent = `עובד... ${currentIdx} / ${currentQueue.length} (${pct}%) | מדויק: ${runExactCount}, בית שכן: ${runNeighborCount}, לא נמצא: ${runMissedCount}`;
-              continue;
+            currentIdx += 1;
+            const pct = currentQueue.length ? Math.round((currentIdx / currentQueue.length) * 100) : 100;
+            progressBar.style.width = pct + '%';
+            runStatus.textContent = `עובד (${pool.length} ערוצים)... ${currentIdx} / ${currentQueue.length} (${pct}%) | מדויק: ${runExactCount}, בית שכן: ${runNeighborCount}, לא נמצא: ${runMissedCount}`;
+            if (!fromCache && delayMs > 0 && nextQueueIdx < currentQueue.length) {
+              await new Promise((r) => setTimeout(r, delayMs));
             }
-          } catch (err) {
-            saveSingleMissed(item.master_id);
-            runMissedCount += 1;
-            appendTableRow(item, null, err && err.message ? err.message : String(err));
           }
+        }
 
-          currentIdx += 1;
-          const pct = currentQueue.length ? Math.round((currentIdx / currentQueue.length) * 100) : 100;
-          progressBar.style.width = pct + '%';
-          runStatus.textContent = `עובד... ${currentIdx} / ${currentQueue.length} (${pct}%) | מדויק: ${runExactCount}, בית שכן: ${runNeighborCount}, לא נמצא: ${runMissedCount}`;
-          if (delayMs > 0 && currentIdx < currentQueue.length) {
-            await new Promise((r) => setTimeout(r, delayMs));
-          }
+        await Promise.all(pool.map((gm) => runWorker(gm)));
+        if (isPaused) {
+          runStatus.textContent = `מושהה (${currentIdx} מתוך ${currentQueue.length}).`;
+          refreshButtons();
+          return;
         }
         isRunning = false;
         isPaused = false;
@@ -1023,6 +1211,7 @@
       startBtn.addEventListener('click', () => {
         currentQueue = buildQueue();
         currentIdx = 0;
+        nextQueueIdx = 0;
         if (!currentQueue.length) {
           runStatus.textContent = 'אין רשומות שטרם נבדקו לפי הפילטר הנוכחי.';
           return;
