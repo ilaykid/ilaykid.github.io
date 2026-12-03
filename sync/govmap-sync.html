@@ -239,7 +239,7 @@
         </select>
         <label class="check-label">
           <span>השהיה (ms):</span>
-          <input id="delayInput" class="sync-input" type="number" min="100" max="5000" step="50" value="250" style="width:82px;" />
+          <input id="delayInput" class="sync-input" type="number" min="0" max="5000" step="50" value="0" style="width:82px;" />
         </label>
       </div>
 
@@ -652,6 +652,52 @@
         return (resp && Array.isArray(resp.results)) ? resp.results : [];
       }
 
+      function extractHouseNumFromText(text, city) {
+        let s = String(text || '').trim();
+        if (city) {
+          const idx = s.lastIndexOf(city);
+          if (idx > 0) s = s.slice(0, idx).trim();
+        }
+        const m = s.match(/(?:^|\s)(\d{1,4})(?:\s*[א-ת])?(?:\s|$)/);
+        return m ? Number(m[1]) : null;
+      }
+
+      function pickBestAddressFromList(list, item, stVars, hn, usedQuery) {
+        const validAddrs = list.filter((r) =>
+          String(r.type || '').toLowerCase() === 'address' &&
+          cityMatchesText(r.text, item.city, item.norm_city) &&
+          streetMatchesText(r.text, stVars)
+        );
+        if (hn && hn > 0) {
+          for (const r of validAddrs) {
+            const candHn = extractHouseNumFromText(r.text, item.city);
+            if (candHn === hn) {
+              const parsed = extractGovSearchResult(r, null, usedQuery);
+              if (parsed) return parsed;
+            }
+          }
+          let best = null;
+          let bestDiff = 7;
+          for (const r of validAddrs) {
+            const candHn = extractHouseNumFromText(r.text, item.city);
+            if (candHn != null && candHn > 0) {
+              const diff = Math.abs(candHn - hn);
+              if (diff > 0 && diff < bestDiff) {
+                bestDiff = diff;
+                best = { r, offset: candHn - hn };
+              }
+            }
+          }
+          if (best) {
+            const parsed = extractGovSearchResult(best.r, best.offset, usedQuery);
+            if (parsed) return parsed;
+          }
+          return null;
+        }
+        const fallbackHit = validAddrs[0] || list.find((r) => cityMatchesText(r.text, item.city, item.norm_city));
+        return fallbackHit ? extractGovSearchResult(fallbackHit, null, usedQuery) : null;
+      }
+
       async function lookupWithSearch(item, token) {
         if (typeof window.govmap.search !== 'function') return null;
 
@@ -659,56 +705,34 @@
         const stVars = buildStreetVariants(baseStreet);
         const hn = item.house_number != null ? Number(item.house_number) : null;
 
-        // Pass 1: Exact query with isAccurate: true
+        // Pass 1: Single relaxed search (maxResults: 10) catches exact match or +/-6 neighbors in 1 round-trip
         const q1 = (stVars.length && hn) ? `${stVars[0]} ${hn} ${item.city}` : item.query.replace(/,/g, ' ');
-        const list1 = await runGovSearch(q1, true, 5, token);
-        const addr1 = list1.find((r) => String(r.type || '').toLowerCase() === 'address' && cityMatchesText(r.text, item.city, item.norm_city))
-          || list1.find((r) => cityMatchesText(r.text, item.city, item.norm_city));
-        if (addr1) {
-          const parsed = extractGovSearchResult(addr1, null, q1);
-          if (parsed) return parsed;
+        const list1 = await runGovSearch(q1, false, 10, token);
+        const hit1 = pickBestAddressFromList(list1, item, stVars, hn, q1);
+        if (hit1) return hit1;
+
+        // Pass 2: Try at most 1 alternate street variant (stripped prefix or reversed 2-word street)
+        if (stVars.length > 1) {
+          const q2 = hn ? `${stVars[1]} ${hn} ${item.city}` : `${stVars[1]} ${item.city}`;
+          const list2 = await runGovSearch(q2, false, 10, token);
+          const hit2 = pickBestAddressFromList(list2, item, stVars, hn, q2);
+          if (hit2) return hit2;
         }
 
-        // Pass 2: Street variants with exact house number & isAccurate: false
-        if (hn && stVars.length) {
-          const hnRe = new RegExp(`(?:^|\\s)${hn}(?:\\s|$|[א-ת])`);
-          for (const sv of stVars) {
-            const q2 = `${sv} ${hn} ${item.city}`;
-            const list2 = await runGovSearch(q2, false, 6, token);
-            const validAddrs = list2.filter((r) =>
-              String(r.type || '').toLowerCase() === 'address' &&
-              cityMatchesText(r.text, item.city, item.norm_city) &&
-              streetMatchesText(r.text, stVars)
-            );
-            const exactNum = validAddrs.find((r) => hnRe.test(String(r.text || '')));
-            if (exactNum) {
-              const parsed = extractGovSearchResult(exactNum, null, q2);
-              if (parsed) return parsed;
-            }
-            if (validAddrs.length) {
-              const parsed = extractGovSearchResult(validAddrs[0], null, q2);
-              if (parsed) return parsed;
-            }
-          }
-        }
-
-        // Pass 3: Neighboring house numbers [2, -2, 1, -1, 4, -4, 6, -6] on same street
+        // Pass 3: Compact neighboring house numbers [2, -2, 1, -1] if address wasn't returned above
         if (hn && hn > 0 && stVars.length) {
-          const offsets = [2, -2, 1, -1, 4, -4, 6, -6];
           const primarySv = stVars[0];
-          for (const offset of offsets) {
+          for (const offset of [2, -2, 1, -1]) {
             const nhn = hn + offset;
             if (nhn <= 0) continue;
             const q3 = `${primarySv} ${nhn} ${item.city}`;
-            await new Promise((r) => setTimeout(r, 60));
             const list3 = await runGovSearch(q3, false, 5, token);
-            const nhnRe = new RegExp(`(?:^|\\s)${nhn}(?:\\s|$|[א-ת])`);
-            const hit3 = list3.find((r) =>
-              String(r.type || '').toLowerCase() === 'address' &&
-              cityMatchesText(r.text, item.city, item.norm_city) &&
-              streetMatchesText(r.text, stVars) &&
-              nhnRe.test(String(r.text || ''))
-            );
+            const hit3 = list3.find((r) => {
+              if (String(r.type || '').toLowerCase() !== 'address') return false;
+              if (!cityMatchesText(r.text, item.city, item.norm_city)) return false;
+              if (!streetMatchesText(r.text, stVars)) return false;
+              return extractHouseNumFromText(r.text, item.city) === nhn;
+            });
             if (hit3) {
               const parsed = extractGovSearchResult(hit3, offset, q3);
               if (parsed) return parsed;
@@ -826,7 +850,7 @@
 
       async function runBatchLoop() {
         const token = sessionStorage.getItem(TOKEN_KEY) || tokenInput.value.trim();
-        const delayMs = Math.max(100, Number(delayInput.value || 250));
+        const delayMs = Math.max(0, Number(delayInput.value || 0));
         while (currentIdx < currentQueue.length) {
           if (isPaused) {
             runStatus.textContent = `מושהה (${currentIdx} מתוך ${currentQueue.length}).`;
@@ -875,7 +899,7 @@
           const pct = currentQueue.length ? Math.round((currentIdx / currentQueue.length) * 100) : 100;
           progressBar.style.width = pct + '%';
           runStatus.textContent = `עובד... ${currentIdx} / ${currentQueue.length} (${pct}%) | מדויק: ${runExactCount}, בית שכן: ${runNeighborCount}, לא נמצא: ${runMissedCount}`;
-          if (currentIdx < currentQueue.length) {
+          if (delayMs > 0 && currentIdx < currentQueue.length) {
             await new Promise((r) => setTimeout(r, delayMs));
           }
         }
