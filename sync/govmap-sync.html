@@ -682,6 +682,7 @@
         let base = normHe(streetRaw)
           .replace(/^(?:שד|שדרת)\s+/, 'שדרות ')
           .replace(/^רח\s+/, 'רחוב ')
+          .replace(/^סמ\s+/, 'סמטת ')
           .trim();
         const out = [];
         function add(v) {
@@ -689,12 +690,19 @@
           if (v.length >= 2 && !out.includes(v)) out.push(v);
         }
         add(base);
-        const stripped = base.replace(/^(?:שדרות|רחוב|דרך|סמטת|סמטה|כיכר)\s+/, '').trim();
+        const stripped = base
+          .replace(/^(?:שדרות|רחוב|דרך|סמטת|סמטה|כיכר|שכונת|שכ|קניון|מרכז מסחרי|מרכז קניות|מתחם)\s+/, '')
+          .trim();
         add(stripped);
         const words = stripped.split(' ').filter(Boolean);
         if (words.length === 2 && words[0].length >= 2 && words[1].length >= 2) {
           add(words[1] + ' ' + words[0]);
         } else if (words.length >= 3) {
+          const stopTail = new Set(['מרכז', 'מתחם', 'קניון', 'מסחרי', 'סנטר', 'קניות', 'ביג']);
+          const tail2 = words.slice(-2).join(' ');
+          const tail1 = words[words.length - 1];
+          if (!stopTail.has(tail2)) add(tail2);
+          if (tail1.length >= 4 && !stopTail.has(tail1)) add(tail1);
           add(words.slice(0, 2).join(' '));
           add(words.slice(1).join(' '));
         }
@@ -891,8 +899,11 @@
       function pickNoHnResult(list, item, queryTokens, allowedTypes, usedQuery) {
         const allowSet = new Set(allowedTypes);
         const cityFolded = foldHe(item.city || '');
-        const stop = new Set(['רחוב', 'שדרות', 'דרך', 'סמטת', 'כיכר', 'מרכז', 'מתחם', 'שכונת', 'מסחרי', 'קניות']);
-        const qToks = queryTokens.filter((t) => t.length >= 3 && !stop.has(t) && t !== cityFolded);
+        const stop = new Set(['רחוב', 'שדרות', 'דרך', 'סמטת', 'כיכר', 'מרכז', 'מתחם', 'שכונת', 'מסחרי', 'קניות', 'קניון']);
+        let qToks = queryTokens.filter((t) => t.length >= 3 && !stop.has(t) && t !== cityFolded);
+        if (!qToks.length) {
+          qToks = queryTokens.filter((t) => t.length >= 2 && !stop.has(t) && t !== cityFolded);
+        }
         const qJoined = qToks.join(' ');
         for (const r of list) {
           const rtype = String(r.type || '').toLowerCase();
@@ -930,8 +941,8 @@
           const hit1 = pickBestAddressFromList(list1, item, stVars, hn, q1);
           if (hit1) return hit1;
 
-          // Pass 2: Try alternate street variants (stVars[1], stVars[2])
-          for (let vi = 1; vi < Math.min(stVars.length, 3); vi++) {
+          // Pass 2: Try alternate street variants (up to 5, including stripped compound prefixes)
+          for (let vi = 1; vi < Math.min(stVars.length, 5); vi++) {
             const q2 = `${stVars[vi]} ${hn} ${item.city}`.trim();
             const list2 = await runGovSearch(apiObj, q2, false, 10, token);
             const hit2 = pickBestAddressFromList(list2, item, stVars, hn, q2);
@@ -959,7 +970,7 @@
             }
           }
 
-          // Pass 4 (ONLY if not already osm_street): street / poi fallback in same city
+          // Pass 4 (ONLY if not already osm_street): street / poi / first-clause fallback in same city
           if (item.current_precision !== 'osm_street' && stVars.length) {
             const q4 = `${stVars[0]} ${item.city}`.trim();
             const list4 = await runGovSearch(apiObj, q4, false, 10, token);
@@ -971,6 +982,16 @@
             if (hit4) {
               const parsed = extractGovSearchResult(hit4, null, q4);
               if (parsed) return parsed;
+            }
+            if (/[,]|(?:\s+-\s+)/.test(item.address || '')) {
+              const clause1 = normHe(String(item.address).split(/[,]|(?:\s+-\s+)/)[0]);
+              if (clause1.length >= 3) {
+                const qc = item.city ? `${clause1} ${item.city}` : clause1;
+                const listc = await runGovSearch(apiObj, qc, false, 10, token);
+                const cToks = foldHe(clause1).split(' ').filter(Boolean);
+                const hitc = pickNoHnResult(listc, item, cToks, ['address', 'street', 'poi', 'neighborhood'], qc);
+                if (hitc) return hitc;
+              }
             }
           }
           return null;
@@ -984,17 +1005,28 @@
         const allowTypes = item.current_precision === 'osm_street'
           ? ['address', 'poi', 'institutes']
           : ['address', 'poi', 'institutes', 'street', 'neighborhood', 'settlement'];
-        const qTokens = foldHe((item.street_clean || item.address || '')).split(' ').filter(Boolean);
+        const normAddr = normHe((item.street_clean || item.address || '').replace(/פיישן/g, 'פאשן'));
+        const qTokens = foldHe(normAddr).split(' ').filter(Boolean);
 
         const queriesToTry = [];
         const addQ = (q) => {
-          const cleanQ = String(q || '').replace(/\s+/g, ' ').trim();
+          const cleanQ = String(q || '').replace(/פיישן/g, 'פאשן').replace(/\s+/g, ' ').trim();
           if (cleanQ.length >= 3 && !queriesToTry.includes(cleanQ)) queriesToTry.push(cleanQ);
         };
         addQ(item.query);
+        const strippedPrefix = normAddr.replace(/^(?:קניון|מתחם|מרכז מסחרי|מרכז קניות|מרכז|שכ|שכונת)\s+/, '').trim();
+        if (strippedPrefix && strippedPrefix !== normAddr) {
+          addQ(item.city ? `${strippedPrefix} ${item.city}` : strippedPrefix);
+        }
         const landmarkPhrase = extractLandmarkPhrase(item.address || '');
         if (landmarkPhrase) {
           addQ(item.city ? `${landmarkPhrase} ${item.city}` : landmarkPhrase);
+          const lmNoPrefix = landmarkPhrase.replace(/^(?:קניון|מתחם|מרכז מסחרי|מרכז קניות|מרכז)\s+/, '').trim();
+          if (lmNoPrefix.length >= 2) addQ(item.city ? `${lmNoPrefix} ${item.city}` : lmNoPrefix);
+        }
+        if (/[,]|(?:\s+-\s+)/.test(item.address || '')) {
+          const clause1 = normHe(String(item.address).split(/[,]|(?:\s+-\s+)/)[0]);
+          if (clause1.length >= 3) addQ(item.city ? `${clause1} ${item.city}` : clause1);
         }
         if (item.city && stVars.length) {
           addQ(`${stVars[0]} ${item.city}`);
